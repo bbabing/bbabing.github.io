@@ -12,10 +12,20 @@ import json
 import glob
 import datetime
 
+from media import POST_MEDIA, image_library
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.dirname(ROOT)
 DRAFT_DIR = os.path.join(WORK, "블로그_초안_20261122")
 CONTENT_DIR = os.path.join(ROOT, "content")
+IMG_LIB = image_library()
+IMG_LIB_STEM = {os.path.splitext(k)[0]: v for k, v in IMG_LIB.items()}
+PH_RE = re.compile(r"^!\[[^\]]*\]\(images/([^)]+)\)$")
+
+
+def ph_image(name):
+    """자리 표시 파일 이름으로 이미지 정보를 찾는다(확장자 .png/.jpg 차이는 무시)."""
+    return IMG_LIB.get(name) or IMG_LIB_STEM.get(os.path.splitext(name)[0])
 
 BASE_URL = "https://bbabing.github.io"
 SITE_NAME = "이관우 플래너 보장분석·보상청구 자료실"
@@ -484,6 +494,57 @@ def footer(rel):
 <script src="{rel}assets/site.js" defer></script>"""
 
 
+def video_card(v, rel=""):
+    """유튜브 쇼츠 임베드 — 세로 9:16, 과하지 않게 중앙 카드형으로."""
+    vid = v["id"]
+    title = esc(v["title"])
+    return (
+        '<section class="video-card" aria-label="1\ubd84 \ud575\uc2ec \uc694\uc57d \uc601\uc0c1">'
+        '<p class="video-eyebrow"><span class="dot" aria-hidden="true">\u25b6</span>'
+        '1\ubd84 \ud575\uc2ec \uc694\uc57d \uc601\uc0c1</p>'
+        f'<div class="video-frame"><iframe src="https://www.youtube.com/embed/{vid}?rel=0&amp;playsinline=1" '
+        f'title="{title}" loading="lazy" '
+        'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+        'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+        f'<p class="video-note"><strong>{title}</strong> \u2014 \uc601\uc0c1\uc73c\ub85c 1\ubd84 \ub9cc\uc5d0 \ud575\uc2ec\ub9cc '
+        '\ud655\uc778\ud558\uace0, \uc790\uc138\ud55c \uae30\uc900\uacfc \uc608\uc678\ub294 \uc544\ub798 \ubcf8\ubb38\uc5d0\uc11c \ud655\uc778\ud558\uc138\uc694. '
+        f'<a href="https://www.youtube.com/shorts/{vid}" target="_blank" rel="noopener">'
+        '\uc720\ud29c\ube0c\uc5d0\uc11c \ubcf4\uae30</a></p>'
+        '</section>'
+    )
+
+
+def figure_html(im, rel=""):
+    """보조 이미지 — alt·figcaption 으로 검색엔진·AI·스크린리더가 내용을 읽게 한다."""
+    w = im.get("w", 900)
+    h = im.get("h", 1200)
+    return (
+        '<figure class="post-figure">'
+        f'<img src="{rel}assets/posts/{im["file"]}.jpg" alt="{esc(im["alt"])}" '
+        f'width="{w}" height="{h}" loading="lazy" decoding="async">'
+        f'<figcaption>{esc(im["cap"])}</figcaption>'
+        '</figure>'
+    )
+
+
+def prepare_post_assets():
+    """원본 이미지를 웹용(가로 최대 900px, JPEG q82)으로 assets/posts/ 에 둔다."""
+    from PIL import Image
+    outdir = os.path.join(ROOT, "assets", "posts")
+    os.makedirs(outdir, exist_ok=True)
+    for im in IMG_LIB.values():
+        src = os.path.join(WORK, im["src"])
+        dst = os.path.join(outdir, im["file"] + ".jpg")
+        if (not os.path.exists(dst)) or os.path.getmtime(src) > os.path.getmtime(dst):
+            img = Image.open(src).convert("RGB")
+            w, h = img.size
+            if w > 900:
+                img = img.resize((900, max(1, round(h * 900 / w))), Image.LANCZOS)
+            img.save(dst, "JPEG", quality=82, optimize=True, progressive=True)
+        with Image.open(dst) as out:
+            im["w"], im["h"] = out.size
+
+
 def cta_block(rel="", title=None):
     t = title or "내 보험, 지금 제대로 덮여 있는지 5분이면 확인됩니다"
     return f"""<aside class="cta-block" aria-label="무료 보장분석 안내">
@@ -722,9 +783,50 @@ def build_post(p):
     if len(kept) >= 3:
         toc = f'<nav class="toc" aria-label="이 글의 목차"><h2>이 글의 목차</h2><ol>{"".join(toc_items)}</ol></nav>'
 
+    media = POST_MEDIA.get(p["num"], {})
+    p["media"] = media
+    fig_after = {}
+    ph_files = set()
+    for s in kept:
+        for kind, val in s["blocks"]:
+            m = PH_RE.match(val.strip()) if kind == "p" else None
+            info = ph_image(m.group(1)) if m else None
+            if info:
+                ph_files.add(info["file"])
+    for im in media.get("images", []):
+        if im.get("hero") or im["file"] in ph_files:
+            continue
+        anchor = im.get("after", "")
+        target = None
+        for i, s in enumerate(kept, start=1):
+            if anchor and anchor in s["title"]:
+                target = i
+                break
+        if target is None:
+            target = min(len(kept), max(1, round(len(kept) * 0.6))) if kept else 0
+        fig_after.setdefault(target, []).append(im)
+
     body_html = []
+    rendered_files = set()
+
+    def placeholder(val):
+        """원고의 `![이름](images/파일)` 자리 표시 → 그림. 아니면 None."""
+        m = PH_RE.match(val.strip())
+        if not m:
+            return None
+        info = ph_image(m.group(1))
+        if info is None or info["file"] in rendered_files:
+            return ""
+        rendered_files.add(info["file"])
+        return figure_html(info, rel)
+
     for kind, val in lead:
         if kind == "p":
+            ph = placeholder(val)
+            if ph is not None:
+                if ph:
+                    body_html.append(ph)
+                continue
             cls = ' class="lead"' if kind == "p" and val == lead[0][1] and lead[0][0] == "p" else ""
             if cls:
                 body_html.append(f'<p class="lead">{val}</p>')
@@ -737,6 +839,13 @@ def build_post(p):
 
     faq_rendered = False
     total_sections = len(kept)
+    hero_html = "".join(figure_html(im, rel) for im in media.get("images", []) if im.get("hero"))
+    rendered_files.update(im["file"] for im in media.get("images", []) if im.get("hero"))
+    video_html = video_card(media["video"], rel) if media.get("video") else ""
+    if hero_html:
+        body_html.append(hero_html)
+    if video_html:
+        body_html.append(video_html)
     mid_at = max(2, total_sections // 2)
     for idx, s in enumerate(kept, start=1):
         head_txt = s["title"]
@@ -755,6 +864,11 @@ def build_post(p):
             chunk = [f'<section id="s{idx}"{cls}>', f"<h2>{head_txt}</h2>"]
             for kind, val in s["blocks"]:
                 if kind == "p":
+                    ph = placeholder(val)
+                    if ph is not None:
+                        if ph:
+                            chunk.append(ph)
+                        continue
                     if plain(val).startswith("※"):
                         chunk.append(f'<div class="disclaimer">{val}</div>')
                     else:
@@ -774,6 +888,10 @@ def build_post(p):
                     chunk.append("".join(t))
             chunk.append("</section>")
             body_html.append("".join(chunk))
+        if fig_after.get(idx):
+            body_html.append("".join(
+                figure_html(im, rel) for im in fig_after[idx]
+                if im["file"] not in rendered_files))
         if idx == mid_at:
             rel_posts = [by_num(r) for r in p["rel"][:2] if by_num(r)]
             if rel_posts:
@@ -830,11 +948,25 @@ def build_post(p):
         "mainEntityOfPage": {"@type": "WebPage", "@id": p["url"]},
         "datePublished": p.get("date", BUILD_DATE), "dateModified": BUILD_DATE,
         "articleSection": cat["name"], "keywords": ",".join(p["tags"]),
-        "image": BASE_URL + "/assets/planner-leegwanu.jpg",
+        "image": [BASE_URL + "/assets/planner-leegwanu.jpg"] +
+                 [BASE_URL + "/assets/posts/" + im["file"] + ".jpg"
+                  for im in media.get("images", [])],
         "isAccessibleForFree": True,
         "about": [{"@type": "Thing", "name": t} for t in p["tags"][:6]],
     }
     graphs = [art, crumbs]
+    if media.get("video"):
+        v = media["video"]
+        graphs.append({
+            "@context": "https://schema.org", "@type": "VideoObject",
+            "name": v["title"], "description": p["desc"],
+            "thumbnailUrl": f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg",
+            "uploadDate": v.get("published", BUILD_DATE),
+            "embedUrl": f"https://www.youtube.com/embed/{v['id']}",
+            "contentUrl": f"https://www.youtube.com/shorts/{v['id']}",
+            "inLanguage": "ko-KR",
+            "publisher": {"@type": "Organization", "name": ORG, "url": BASE_URL + "/"},
+        })
     if p["faq"]:
         graphs.append({
             "@context": "https://schema.org", "@type": "FAQPage",
@@ -1309,6 +1441,7 @@ Sitemap: {BASE_URL}/sitemap.xml
 
 
 def main():
+    prepare_post_assets()
     for p in P:
         build_post(p)
     # 포스트 상호 참조용 인덱스 구성
