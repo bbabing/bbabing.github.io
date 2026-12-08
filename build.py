@@ -347,9 +347,14 @@ def split_sections(blocks):
     return intro, sections
 
 
+DROP_LINES = {"함께 읽으면 좋은 글", "함께 읽기", "관련 글", "이전 글", "다음 글", "목차"}
+
+
 def dedupe_p(blocks):
     out, seen = [], set()
     for kind, val in blocks:
+        if kind == "p" and plain(val).strip() in DROP_LINES:
+            continue
         if kind == "p":
             key = re.sub(r"<[^>]+>", "", val).strip()
             if key in seen:
