@@ -213,6 +213,8 @@ POST_MEDIA = {
         ],
     },
     17: {
+        "video": {"id": "nD2X0RNGZBU", "published": "2026-12-08",
+                  "title": "내년 1월 도수치료 48회, 실손은 세대별로 다릅니다"},
         "images": [
             {"src": D_IMG + "표_17_도수치료_2027개정.png", "file": "17-therapy-2027",
              "after": "48회는",
