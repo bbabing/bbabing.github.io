@@ -1,0 +1,1322 @@
+# -*- coding: utf-8 -*-
+"""이관우 플래너 — 보장분석·보상청구 자료실 정적 사이트 빌더.
+
+블로그_초안_20261122/ 의 원고(01~32)와 website/content/ 의 신규 원고(33~34)를
+시맨틱 HTML 페이지로 변환하고, 메인·주제 페이지·sitemap·robots·llms.txt를 만든다.
+통이미지 없이 텍스트와 구조화 데이터로만 구성한다.
+"""
+import os
+import re
+import html
+import json
+import glob
+import datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+WORK = os.path.dirname(ROOT)
+DRAFT_DIR = os.path.join(WORK, "블로그_초안_20261122")
+CONTENT_DIR = os.path.join(ROOT, "content")
+
+BASE_URL = "https://bbabing.github.io"
+SITE_NAME = "이관우 플래너 보장분석·보상청구 자료실"
+BRAND = "이관우 플래너"
+ORG = "신한금융플러스 인슈모아지점 보장케어센터"
+BUILD_DATE = "2026-12-08"
+KAKAO = "https://open.kakao.com/o/gyvDgeYi"
+FORM = ("https://docs.google.com/forms/d/e/"
+        "1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform")
+YOUTUBE = "https://www.youtube.com/@bbabing"
+BLOG = "https://blog.naver.com/bbabing"
+INSTA = "https://www.instagram.com/bbabing/"
+THREADS = "https://www.threads.com/@bbabing"
+TIKTOK = "https://www.tiktok.com/@bbabing"
+
+CATS = {
+    1: dict(slug="1-policy-check", short="내 보험 점검",
+            name="내 보험 보장분석 · 리모델링",
+            blurb="이미 가입한 보험이 제 역할을 하는지 증권 한 장으로 확인하는 글입니다. "
+                  "보장분석, 중복·과납 점검, 갱신·만기 구조, 운전자보험과 유병자보험처럼 가입 조건이 갈리는 상품을 다룹니다."),
+    2: dict(slug="2-indemnity", short="실손보험",
+            name="실손보험 (1~5세대 · 청구)",
+            blurb="1세대부터 5세대까지 실손보험의 구조와 청구 기준을 정리합니다. "
+                  "도수치료·체외충격파·비급여 주사, 세대별 전환과 선택형 할인, 실손24 청구와 연말정산까지 다룹니다."),
+    3: dict(slug="3-surgery-diagnosis", short="수술비·진단비",
+            name="수술비 · 진단비 (암 · 뇌 · 심장)",
+            blurb="암·뇌·심장 질환에서 진단비와 수술비가 실제로 어떻게 지급되는지 정리합니다. "
+                  "주요치료비의 반복 지급 구조, 종수술비와 N대 수술비, 지급이 잘리는 지점을 사례로 다룹니다."),
+    4: dict(slug="4-claim-documents", short="청구서류",
+            name="병원별 · 질환별 보상청구서류",
+            blurb="질환과 시술별로 실제 청구에 필요한 서류와, 서류 한 장에서 지급이 갈리는 지점을 정리합니다. "
+                  "대장용종, 맘모톰·갑상선 고주파, 치과 보철처럼 오해가 많은 청구를 다룹니다."),
+    5: dict(slug="5-business-insurance", short="사업장 보험",
+            name="사업장 · 재난배상 · 단체보험",
+            blurb="음식점·카페·매장·학원을 운영하는 사업자를 위한 보험 정리입니다. "
+                  "재난배상책임보험 의무, 화재·시설 배상, 근재보험과 단체상해, 경영인정기보험의 세무 기준을 다룹니다."),
+    6: dict(slug="6-family-insurance", short="가족 보험",
+            name="어린이 · 부모님 · 가족보험",
+            blurb="아이와 부모님, 가족 단위 보장을 정리합니다. "
+                  "어린이보험 만기와 성인 전환, 부모님 치매·장기요양, 간병인보험, 가족 일상생활배상책임을 다룹니다."),
+    7: dict(slug="7-consult", short="상담 안내",
+            name="1:1 무료 체크 · 상담 안내",
+            blurb="무료 보장분석과 보상 상담이 어떻게 진행되는지, 무엇을 준비하면 되는지, "
+                  "개인정보를 어떻게 다루는지 안내합니다."),
+}
+
+P = [
+    dict(num=1, src="01_공지_무료보장분석_상담안내.md", slug="notice-free-checkup", cat=7,
+         desc="무료 보장분석·보상 상담을 어떻게 진행하는지, 상담에서 다루는 항목과 개인정보 처리 기준, 연락 방법을 정리했습니다.",
+         rel=[2, 3, 14]),
+    dict(num=2, src="02_보험증권_놓치는_3가지.md", slug="policy-3-mistakes", cat=1,
+         desc="갱신형·비갱신형 혼동, 수술비와 진단비의 범위, 실손 세대와 중복 — 증권에서 가장 많이 놓치는 세 가지를 5분 점검표로 정리했습니다.",
+         rel=[3, 12, 14]),
+    dict(num=3, src="03_수술_입원_실손청구_체크리스트.md", slug="surgery-claim-checklist", cat=2,
+         desc="무릎·관절 수술과 입원 전에 준비할 것, 퇴원할 때 챙길 서류, 진단명과 수술코드에서 지급액이 갈리는 지점을 단계별로 정리했습니다.",
+         rel=[4, 13, 16]),
+    dict(num=4, src="04_보험금_적게나올때_확인할것.md", slug="why-claim-differs", cat=1,
+         desc="같은 수술인데 지급액이 다른 이유 다섯 가지와, 보험금이 적게 나왔을 때 확인하는 순서를 정리했습니다.",
+         rel=[3, 18, 16]),
+    dict(num=5, src="05_사업장_식당_단체보험_배상책임_가이드.md", slug="restaurant-group-insurance", cat=5,
+         desc="식당·카페 사업장이 챙겨야 할 단체보험과 배상책임, 재난배상책임보험 의무 가입 기준과 보상 범위를 정리했습니다.",
+         rel=[15, 21, 25]),
+    dict(num=6, src="06_실손_도수치료_체외충격파_청구기준.md", slug="physical-therapy-claim", cat=2,
+         desc="도수치료·체외충격파 실손 청구에서 1~4세대별 횟수·한도 기준과 지급 거절이 나오는 지점을 정리했습니다.",
+         rel=[17, 12, 31]),
+    dict(num=7, src="07_가족_일배책_누수_자기부담금.md", slug="family-liability-leak", cat=6,
+         desc="가족 일상생활배상책임보험으로 아랫집 누수와 아이 사고를 보상받는 범위, 2020년 4월 기준 자기부담금 0원 조건을 정리했습니다.",
+         rel=[19, 23, 2]),
+    dict(num=8, src="08_암진단비_주요치료비.md", slug="cancer-main-treatment", cat=3,
+         desc="암 진단비와 암 주요치료비의 차이, 비례형·정액형 구조 변화와 표적·면역항암 보장 기준을 정리했습니다.",
+         rel=[28, 9, 18]),
+    dict(num=9, src="09_뇌혈관_허혈성심장_진단비_순환계주요치료비.md", slug="brain-heart-diagnosis", cat=3,
+         desc="뇌혈관·허혈성심장질환 진단비의 한계, 순환계 주요치료비와 산정특례 30일의 함정, 부정맥·심부전의 사각지대를 정리했습니다.",
+         rel=[29, 8, 18]),
+    dict(num=10, src="10_운전자보험_2026개정_변호사비_형사합의금.md", slug="driver-insurance-2026", cat=1,
+         desc="2026년 개정된 운전자보험 변호사선임비용 자기부담 50%와 형사합의금·벌금 기준, 갈아타기 전 확인 항목을 정리했습니다.",
+         rel=[30, 2, 12]),
+    dict(num=11, src="11_간병인_치매_요양보험.md", slug="nursing-hospital-allowance", cat=6,
+         desc="간병인보험 사용일당과 지원일당의 차이, 요양병원과 요양원에서 지급액이 갈리는 이유를 정리했습니다.",
+         rel=[20, 23, 12]),
+    dict(num=12, src="12_실손1_2세대_5세대전환_선택형할인특약.md", slug="indemnity-gen5-switch", cat=2,
+         desc="1·2세대 실손의 5세대 전환 50% 할인과 선택형 할인특약을 비교하고, 유지와 전환 중 무엇을 기준으로 판단할지 정리했습니다.",
+         rel=[34, 17, 6]),
+    dict(num=13, src="13_실손24_병원청구서류_진단서절약.md", slug="silson24-documents", cat=2,
+         desc="실손24로 끝나는 청구와 병원 서류를 떼야 하는 청구의 차이, 진단서 비용을 아끼고 한 번에 지급받는 기준을 정리했습니다.",
+         rel=[16, 24, 22]),
+    dict(num=14, src="14_유병자보험_325_355_3105_고지기준.md", slug="simplified-issue-325", cat=1,
+         desc="유병자보험 325·355·3.10.5 고지 기준의 차이와 고혈압·당뇨·용종 이력이 있어도 보험료를 아끼는 방법을 정리했습니다.",
+         rel=[27, 2, 32]),
+    dict(num=15, src="15_사업장_화재배상_재난배상_시설소유자.md", slug="fire-disaster-liability", cat=5,
+         desc="다중이용업소 화재배상·재난배상·시설소유자 배상책임의 차이와 상가 화재보험에 남는 보상 공백을 정리했습니다.",
+         rel=[5, 21, 25]),
+    dict(num=16, src="16_대장용종_제거_보험금_청구서류.md", slug="colon-polyp-claim", cat=4,
+         desc="건강검진 대장용종 제거 후 실손·질병수술비·1~5종 수술비를 한 번에 청구하는 서류와 거절 사유를 정리했습니다.",
+         rel=[24, 4, 13]),
+    dict(num=17, src="17_도수치료_2027개정_실손세대별.md", slug="physical-therapy-2027", cat=2,
+         desc="2027년 1월 도수치료 48회 확대 개정안과 1~5세대 실손별 청구 기준, 달라지는 점을 정리했습니다.",
+         rel=[6, 12, 31]),
+    dict(num=18, src="18_질병수술비_종수술비_N대수술비.md", slug="surgery-benefit-types", cat=3,
+         desc="질병수술비·1~5종 종수술비·N대 수술비의 차이와 같은 수술에서 지급액이 갈리는 이유, 청구 함정을 정리했습니다.",
+         rel=[4, 8, 16]),
+    dict(num=19, src="19_어린이보험_30세_100세_혼합설계.md", slug="child-insurance-design", cat=6,
+         desc="어린이보험 30세 만기와 100세 만기의 보험료·보장 차이, 만 15세 전에 정해야 하는 세 가지를 정리했습니다.",
+         rel=[26, 23, 7]),
+    dict(num=20, src="20_간병인보험_실손형전환_유지기준.md", slug="nursing-insurance-reform", cat=1,
+         desc="간병인보험 실손형 전환 추진 배경과 기존 정액형 계약에서 확인할 요양병원 감액·180일 한도·8시간 조건을 정리했습니다.",
+         rel=[11, 23, 12]),
+    dict(num=21, src="21_근재보험_단체상해보험_사업주배상.md", slug="employer-liability", cat=5,
+         desc="산재보험과 별개로 사업주가 배상하는 근재보험·단체상해보험·영업배상의 차이와 한도를 정리했습니다.",
+         rel=[15, 5, 25]),
+    dict(num=22, src="22_연말정산_실손청구_세액공제_12월체크.md", slug="year-end-deduction", cat=2,
+         desc="연말정산 의료비 세액공제와 실손 청구의 관계, 12월 31일 전에 정리해야 하는 네 가지를 정리했습니다.",
+         rel=[13, 6, 2]),
+    dict(num=23, src="23_부모님_치매_장기요양_재가시설.md", slug="parents-dementia-care", cat=6,
+         desc="부모님 치매보험금이 재가·요양원·요양병원에서 갈리는 이유와 장기요양 인정 기준을 정리했습니다.",
+         rel=[11, 20, 7]),
+    dict(num=24, src="24_맘모톰_갑상선고주파_청구서류.md", slug="mammotome-thyroid-claim", cat=4,
+         desc="맘모톰·갑상선 고주파 시술에서 수술비가 0원이 되는 이유와 청구를 가르는 서류 기준을 정리했습니다.",
+         rel=[16, 13, 3]),
+    dict(num=25, src="25_경영인정기보험_손금산입4요건_개인사업자.md", slug="keyman-insurance-tax", cat=5,
+         desc="경영인정기보험의 손금산입 4요건과 개인사업자 절세 설계에서 확인할 세무 기준을 정리했습니다.",
+         rel=[21, 15, 2]),
+    dict(num=26, src="26_어린이보험_30세_100세_성인전환.md", slug="child-insurance-conversion", cat=6,
+         desc="어린이보험 30세·100세 만기에서 성인 전환 시 빠지는 특약과 전환 전에 볼 항목을 정리했습니다.",
+         rel=[19, 23, 7]),
+    dict(num=27, src="27_유병자보험_연말개편_분리심사.md", slug="simplified-issue-december", cat=1,
+         desc="12월 14일 유병자보험 개편으로 달라지는 분리심사와 암·뇌·심장 이력자가 연말 전에 볼 네 가지를 정리했습니다.",
+         rel=[14, 32, 2]),
+    dict(num=28, src="28_암주요치료비_치료별반복_4가지함정.md", slug="cancer-treatment-limits", cat=3,
+         desc="암 주요치료비가 치료별 반복 지급에서 잘리는 네 가지 함정 — 전이·호르몬제·병원 등급 기준을 정리했습니다.",
+         rel=[8, 9, 18]),
+    dict(num=29, src="29_순환계통합치료비_뇌심장_4가지함정.md", slug="circulatory-treatment-limits", cat=3,
+         desc="순환계 통합치료비가 중환자실 입원에도 0원이 되는 이유와 혈전용해·재활에서 갈리는 네 가지 함정을 정리했습니다.",
+         rel=[9, 8, 28]),
+    dict(num=30, src="30_운전자보험_형사합의금_상해13급_공탁.md", slug="driver-insurance-settlement", cat=1,
+         desc="운전자보험 형사합의금이 0원이 되는 상해 1~3급·공탁 서류 문제와 2026년 갈아타기 기준을 정리했습니다.",
+         rel=[10, 2, 12]),
+    dict(num=31, src="31_비급여실손_신장분사_체외충격파.md", slug="noncovered-injection-claim", cat=2,
+         desc="도수치료가 막힌 뒤 늘어난 신장분사·체외충격파 청구에서 지급 거절을 피하는 세 가지 기준을 정리했습니다.",
+         rel=[17, 6, 13]),
+    dict(num=32, src="32_건강검진_고지의무_3가지기준.md", slug="health-check-disclosure", cat=1,
+         desc="건강검진 재검·의심소견이 나왔을 때 보험 가입 전 확인할 고지의무 3개월·1년·5년 기준을 정리했습니다.",
+         rel=[27, 14, 2]),
+    dict(num=33, src="33_치아보험_임플란트_크라운_0원.md", slug="dental-insurance-claim", cat=4,
+         desc="치아보험에서 임플란트·크라운이 0원이 되는 이유 — 발치 개수 기준 한도, 90일 면책과 감액기간, 사랑니 제외를 정리했습니다.",
+         rel=[16, 13, 3]),
+    dict(num=34, src="34_실손_선택형할인_5세대전환.md", slug="indemnity-switch-discount", cat=2,
+         desc="1·2세대 실손의 선택형 할인과 5세대 전환을 비교했습니다. 비중증 한도·자기부담 변화, 3개월 철회와 6개월 복귀 기준까지 정리했습니다.",
+         rel=[12, 17, 6]),
+]
+
+# ---------------------------------------------------------------- helpers
+
+def esc(t):
+    return html.escape(t, quote=True)
+
+
+def clean_inline(t):
+    t = t.replace("`", "")
+    t = esc(t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    # 맨 URL은 링크로
+    t = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" target="_blank" rel="noopener">\1</a>', t)
+    return t
+
+
+def strip_heading(s):
+    s = s.strip()
+    s = re.sub(r"^\*\*", "", s)
+    s = re.sub(r"\*\*$", "", s)
+    s = s.lstrip("■").strip()
+    return s
+
+
+def is_heading(s):
+    s = s.strip()
+    if not s:
+        return False
+    if s.startswith("■"):
+        return True
+    if re.match(r"^\*\*■", s):
+        return True
+    return False
+
+
+TAIL = ("## 태그", "■ 태그", "## 발행 메모", "[발행 메모]", "## 근거 메모",
+        "## 발행 정보", "■ 발행 메모", "## 메모")
+
+
+def read_source(path):
+    raw = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    lines = raw.split("\n")
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    title = lines[i].strip().lstrip("#").strip()
+    i += 1
+    j = i
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    if j < len(lines) and re.match(r"^(- 카테고리|- 이미지|- 영상|- 태그|> 아래는|\*\*발행)", lines[j].strip()):
+        while j < len(lines) and lines[j].strip() != "---":
+            j += 1
+        i = j + 1
+    body = lines[i:]
+    cleaned = []
+    for l in body:
+        t = l.strip()
+        if not t:
+            cleaned.append("")
+            continue
+        if re.match(r"^\[(사진|영상|이미지|표)\]", t):
+            continue
+        if t.startswith("▶"):
+            continue
+        if re.search(r"https?://blog\.naver\.com/bbabing", t):
+            continue
+        m = re.match(r"^\*\*([^*■][^*]*)\*\*$", t)
+        if m and len(m.group(1)) < 60:
+            cleaned.append("■ " + m.group(1).strip())
+            continue
+        cleaned.append(l)
+    body = cleaned
+    for k, l in enumerate(body):
+        if l.strip().startswith(TAIL):
+            body = body[:k]
+            break
+    # 태그 수집
+    tags = []
+    m = re.search(r"태그[^\n]*:\s*(.+)", raw)
+    if m:
+        cand = m.group(1)
+        tags = [x.strip().strip("`") for x in re.split(r"[,·]", cand) if x.strip() and "`" not in x][:14]
+    hashed = re.findall(r"#([^\s#]{2,20})", raw)
+    if hashed:
+        tags = list(dict.fromkeys(hashed))[:14]
+    return title, body, tags
+
+
+def parse_table(rows):
+    cells = []
+    for r in rows:
+        r = r.strip().strip("|")
+        cells.append([c.strip() for c in r.split("|")])
+    cells = [c for c in cells if not all(re.fullmatch(r":?-{2,}:?", x or "") for x in c)]
+    if not cells:
+        return [], []
+    head, body = cells[0], cells[1:]
+    return head, body
+
+
+def parse_blocks(body):
+    blocks = []
+    i, n = 0, len(body)
+    bullet = re.compile(r"^[·•]\s*")
+    dash = re.compile(r"^-\s+")
+    while i < n:
+        s = body[i].strip()
+        if not s:
+            i += 1
+            continue
+        if is_heading(s):
+            blocks.append(("h2", clean_inline(strip_heading(s))))
+            i += 1
+            continue
+        if s.startswith("|"):
+            rows = []
+            while i < n and body[i].strip().startswith("|"):
+                rows.append(body[i])
+                i += 1
+            head, rest = parse_table(rows)
+            blocks.append(("table", (head, rest)))
+            continue
+        if bullet.match(s) or dash.match(s):
+            items = []
+            while i < n:
+                t = body[i].strip()
+                if bullet.match(t):
+                    items.append(clean_inline(bullet.sub("", t)))
+                    i += 1
+                elif dash.match(t):
+                    items.append(clean_inline(dash.sub("", t)))
+                    i += 1
+                elif not t:
+                    k = i
+                    while k < n and not body[k].strip():
+                        k += 1
+                    if k < n and (bullet.match(body[k].strip()) or dash.match(body[k].strip())):
+                        i = k
+                    else:
+                        break
+                else:
+                    break
+            blocks.append(("ul", items))
+            continue
+        if re.match(r"^(\d\)|\d\.)\s+\S", s) and len(s) < 46:
+            blocks.append(("h3", clean_inline(re.sub(r"^(\d\)|\d\.)\s+", "", s))))
+            i += 1
+            continue
+        buf = [s]
+        i += 1
+        while i < n:
+            t = body[i].strip()
+            if (not t) or is_heading(t) or t.startswith("|") or bullet.match(t) or dash.match(t):
+                break
+            if re.match(r"^(\d\)|\d\.)\s+\S", t) and len(t) < 46:
+                break
+            buf.append(t)
+            i += 1
+        blocks.append(("p", clean_inline(" ".join(buf))))
+    return blocks
+
+
+DROP_SECTIONS = ("1:1 고민 상담 안내", "함께 읽으면 좋은 글", "앞으로 이 블로그에 올릴 글",
+                 "고민을 남기는 방법", "무료 상담 안내", "앞으로 이 블로그에")
+
+
+def split_sections(blocks):
+    intro, sections = [], []
+    cur = None
+    for kind, val in blocks:
+        if kind == "h2":
+            cur = {"title": val, "blocks": []}
+            sections.append(cur)
+        elif cur is None:
+            intro.append((kind, val))
+        else:
+            cur["blocks"].append((kind, val))
+    return intro, sections
+
+
+def dedupe_p(blocks):
+    out, seen = [], set()
+    for kind, val in blocks:
+        if kind == "p":
+            key = re.sub(r"<[^>]+>", "", val).strip()
+            if key in seen:
+                continue
+            seen.add(key)
+        out.append((kind, val))
+    return out
+
+
+def parse_faq(section):
+    qa = []
+    for kind, val in section["blocks"]:
+        if kind != "p":
+            continue
+        text = re.sub(r"<[^>]+>", "", val)
+        if " — " in text:
+            q, a = text.split(" — ", 1)
+            if len(q) < 90 and len(a) > 10:
+                qa.append((q.strip(), a.strip()))
+    return qa
+
+
+def plain(t):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", t)).strip()
+
+
+def reading_time(text):
+    n = len(plain(text))
+    return max(3, round(n / 450))
+
+
+# ---------------------------------------------------------------- layout
+
+def head(title, desc, rel, canonical, extra_json="", keywords="", og_type="website", extra_head=""):
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="keywords" content="{esc(keywords)}">
+<meta name="author" content="이관우 (이관우 플래너)">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="{esc(SITE_NAME)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{BASE_URL}/assets/planner-leegwanu.jpg">
+<meta property="og:image:alt" content="이관우 플래너 프로필 사진">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{BASE_URL}/assets/planner-leegwanu.jpg">
+<meta name="theme-color" content="#0F2942">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{rel}assets/site.css">
+<link rel="alternate" type="text/plain" href="{BASE_URL}/llms.txt" title="LLM용 사이트 요약">
+{extra_head}
+{extra_json}
+</head>"""
+
+
+def header(rel, active=""):
+    def cls(k):
+        return ' class="is-active"' if active == k else ""
+    return f"""<a class="skip-link" href="#main">본문으로 바로 가기</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{rel}index.html" aria-label="이관우 플래너 보장분석·보상청구 자료실 홈">
+      <span class="brand-mark" aria-hidden="true">이관</span>
+      <span class="brand-text">
+        <span class="brand-name">이관우 플래너</span>
+        <span class="brand-sub">보장분석 · 보상청구 자료실</span>
+      </span>
+    </a>
+    <nav class="header-nav" aria-label="주요 메뉴">
+      <a class="nav-blog" href="{rel}index.html#library"{cls("library")}>전체 글</a>
+      <a href="{rel}topics/7-consult.html"{cls("consult")}>상담 안내</a>
+      <a class="nav-cta" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 체크</a>
+    </nav>
+  </div>
+</header>"""
+
+
+def footer(rel):
+    topics = "\n".join(
+        f'        <li><a href="{rel}topics/{c["slug"]}.html">{esc(c["name"])}</a></li>'
+        for c in CATS.values())
+    return f"""<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <strong>이관우 플래너 · 보장분석·보상청구 자료실</strong>
+        <p>이미 가입한 보험이 제 역할을 하는지, 사고와 수술 뒤에 빠짐없이 받을 수 있는지를 함께 확인하는 공간입니다.
+        보험을 새로 권하기 위한 사이트가 아니라, 증권 한 장을 기준으로 좋은 점과 아쉬운 점을 짚는 자료실입니다.</p>
+        <p>{esc(ORG)}<br>이관우 · 보험 설계·보상 상담</p>
+      </div>
+      <div>
+        <strong>주제</strong>
+        <ul>
+{topics}
+        </ul>
+      </div>
+      <div>
+        <strong>채널 · 상담</strong>
+        <ul>
+          <li><a href="{KAKAO}" target="_blank" rel="noopener">익명 카카오톡 1분 무료 체크</a></li>
+          <li><a href="{FORM}" target="_blank" rel="noopener">1분 무료 보장분석 신청서</a></li>
+          <li><a href="{BLOG}" target="_blank" rel="noopener">네이버 블로그</a></li>
+          <li><a href="{YOUTUBE}" target="_blank" rel="noopener">유튜브 @bbabing</a></li>
+          <li><a href="{INSTA}" target="_blank" rel="noopener">인스타그램</a> · <a href="{THREADS}" target="_blank" rel="noopener">스레드</a> · <a href="{TIKTOK}" target="_blank" rel="noopener">틱톡</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 이관우. 본 사이트의 글은 일반적인 정보 제공을 위한 것이며, 실제 보장 여부와 지급 금액은 가입한 상품의 약관과 인수 심사 결과에 따릅니다.</span>
+      <span><a href="{rel}index.html">홈</a> · <a href="{BASE_URL}/sitemap.xml">사이트맵</a> · <a href="{BASE_URL}/llms.txt">LLM 요약</a></span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="맨 위로">↑</button>
+<script src="{rel}assets/site.js" defer></script>"""
+
+
+def cta_block(rel="", title=None):
+    t = title or "내 보험, 지금 제대로 덮여 있는지 5분이면 확인됩니다"
+    return f"""<aside class="cta-block" aria-label="무료 보장분석 안내">
+  <p class="kicker">부담 없는 1분 체크</p>
+  <h2>{esc(t)}</h2>
+  <p>가입·영업 권유 없이, 지금 가지고 계신 증권 기준으로 새는 돈과 비어 있는 보장만 짚어 드립니다.
+  증권 사진 1장이나 궁금한 점 한 줄이면 충분합니다. 상담은 무료입니다.</p>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 무료 체크</a>
+    <a class="btn btn-ghost" href="{FORM}" target="_blank" rel="noopener">1분 무료 보장분석 신청서</a>
+  </div>
+  <p class="cta-note">보내주신 정보는 상담 목적으로만 사용하고, 제3자에게 제공하지 않습니다.</p>
+</aside>"""
+
+
+def cta_inline():
+    return f"""<div class="cta-inline">
+  <p><strong>이 글의 내용이 내 증권과 맞는지 궁금하시면</strong> 익명 카톡으로 증권 사진 1장만 보내주세요.</p>
+  <div class="cta-inline-actions">
+    <a class="btn btn-primary btn-sm" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 체크</a>
+    <a class="btn btn-ghost btn-sm" href="{FORM}" target="_blank" rel="noopener">보장분석 신청서</a>
+  </div>
+</div>"""
+
+
+def author_box(rel):
+    return f"""<div class="author-box">
+  <img src="{rel}assets/planner-leegwanu.jpg" alt="이관우 플래너 프로필 사진" width="56" height="56" loading="lazy">
+  <div>
+    <strong>글쓴이 · 이관우 플래너</strong>
+    <span>보험 설계·보상 상담 · {esc(ORG)}<br>증권 한 장을 기준으로 보장의 빈 곳과 새는 돈을 짚는 글을 씁니다.</span>
+    <span class="links"><a href="{rel}topics/7-consult.html">상담 안내</a> · <a href="{BLOG}" target="_blank" rel="noopener">네이버 블로그</a></span>
+  </div>
+</div>"""
+
+
+def json_script(obj):
+    payload = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    return f'<script type="application/ld+json">{payload}</script>'
+
+
+AUTHOR_REF = {"@type": "Person", "name": "이관우", "alternateName": "이관우 플래너",
+              "jobTitle": "보험 설계·보상 상담", "url": BASE_URL + "/",
+              "image": BASE_URL + "/assets/planner-leegwanu.jpg"}
+
+
+FAQ_EXTRA = {
+ 1: [("보장분석 상담은 어떻게 진행되고 비용이 있나요?",
+      "증권 사진이나 보장분석 자료를 보내주시면 20~30분 통화(또는 카카오톡·문자)로 궁금한 점을 확인하고, 현재 보장의 좋은 점과 아쉬운 점, 조정할 부분을 정리해 드립니다. 상담 비용은 받지 않습니다."),
+     ("무리한 가입 권유는 없나요?",
+      "지금 가지고 계신 증권을 기준으로 좋은 점과 아쉬운 점만 짚어 드립니다. 보장이 충분하면 충분하다고 말씀드리고, 해지보다 조정이 나은 경우에는 조정 쪽을 안내합니다."),
+     ("보내준 개인정보는 어떻게 처리하나요?",
+      "이름·연락처·증권 정보는 상담 목적으로만 사용하고 제3자에게 제공하거나 마케팅 문자를 보내는 데 쓰지 않습니다. 상담이 끝나면 1년 뒤 폐기하며, 원하시면 언제든 삭제를 요청하실 수 있습니다.")],
+ 2: [("갱신형 보험료는 왜 계속 오르나요?",
+      "갱신형은 보통 10년·20년마다 보험료를 다시 계산합니다. 갱신 시점에 나이가 올라가 있고 그동안의 위험률도 반영되기 때문에, 같은 보장이라도 보험료가 오릅니다. 지금 내는 보험료가 만기까지 유지된다고 생각하면 나중에 부담이 커질 수 있습니다."),
+     ("수술비와 진단비는 무엇을 보고 확인해야 하나요?",
+      "금액만 보면 부족합니다. 같은 이름의 특약이라도 약관의 수술 정의와 지급 대상 질병이 다르기 때문에, 특약 이름·가입금액과 함께 지급 사유(질병·상해 구분)를 같이 확인하셔야 합니다."),
+     ("실손보험이 몇 세대인지 어떻게 알 수 있나요?",
+      "증권의 최초 가입일로 갈립니다. 1세대는 2009년 9월 이전, 2세대는 2009년 10월~2017년 3월 가입이 기준입니다. 같은 보장이 두 개 이상 겹쳐 있으면 보험료를 줄일 여지가 있으니 중복 여부도 함께 보십시오.")],
+ 3: [("수술 전에 보험사에 미리 알리면 무엇이 좋은가요?",
+      "입원 예정일과 병명, 수술명을 미리 알려두면 필요한 서류와 예상 보장 범위를 안내받을 수 있습니다. 사후에 몰아서 청구하는 것보다 누락이 줄어듭니다."),
+     ("퇴원할 때 꼭 챙겨야 하는 서류는 무엇인가요?",
+      "진료비 계산서·영수증, 진료비 세부산정내역서, 수술명과 질병분류코드가 적힌 진단서, 수술기록지, 입퇴원확인서입니다. 실손과 정액형 담보(수술비·입원일당)는 요구하는 서류가 다르므로 특약별로 확인하십시오.")],
+ 4: [("보험료를 더 내면 보험금도 더 나오나요?",
+      "보험금은 낸 보험료의 크기로 정해지지 않습니다. 약관의 수술 정의, 상해인지 질병인지, 가입 시기(면책·감액), 그리고 어떤 특약을 갖고 있는지로 정해집니다."),
+     ("같은 수술인데 금액이 크게 다른 이유는 무엇인가요?",
+      "수술비 특약의 종류가 다르기 때문입니다. 질병수술비는 1회당 정해진 금액, 종수술비는 1~5종 분류에 따라 차등, 특정질병수술비는 정해진 질병의 수술만 지급합니다. 종수술 분류표에서 내 수술이 몇 종인지가 금액을 가릅니다."),
+     ("청구하지 않은 특약이 있다는데 사실인가요?",
+      "흔합니다. 실손만 청구하고 수술비·입원일당·진단비를 따로 청구하지 않는 경우가 많습니다. 지급 내역서에서 특약별 청구 여부를 확인해 보십시오.")],
+ 5: [("재난배상책임보험은 꼭 들어야 하나요?",
+      "법정 의무보험입니다. 「재난 및 안전관리 기본법」에 따라 화재·붕괴·폭발 사고로 다른 사람이 다치거나 재산 피해를 입었을 때 보상하기 위해 가입해야 합니다. 미가입 시 과태료가 나오고, 사고가 나면 배상은 개인이 지게 됩니다."),
+     ("어디까지가 가입 대상인가요?",
+      "업종과 층, 바닥면적으로 갈립니다. 1층 일반·휴게음식점 중 영업장 바닥면적 100㎡ 이상, 숙박업, 주유소, 장례식장, 15층 이하 의무관리대상 공동주택 등이 대상입니다. 음식점·숙박업 등은 영업 허가·등록·신고 완료일부터 30일 이내에 가입해야 합니다."),
+     ("만기일을 놓치면 어떻게 되나요?",
+      "만기일부터 보장이 끊긴 상태로 영업하게 됩니다. 1년짜리로 가입해 두고 갱신을 놓치는 경우가 많으므로, 보험 유효기간 만료일 전에 재가입 여부를 확인하셔야 합니다.")],
+ 6: [("도수치료는 몇 회까지 실손으로 받을 수 있나요?",
+      "세대와 특약에 따라 다릅니다. 1·2세대는 횟수보다 한도가 문제이고, 3세대는 특약 이름을, 4세대는 일정 횟수마다 치료 효과를 보여주는 서류를 요구하는 경우가 많습니다. 2026년 7월부터 도수치료가 관리급여로 바뀌어 계산이 달라졌습니다."),
+     ("청구가 거절되는 지점은 어디인가요?",
+      "치료 필요성과 효과를 확인할 수 있는 서류가 부족할 때, 그리고 내 특약에서 도수치료·체외충격파가 빠져 있을 때입니다. 병원에서 '실비 되니까 부담 없이 받으라'는 말만 듣고 청구하면 깎이는 경우가 많습니다.")],
+ 7: [("가족 일상생활배상책임보험은 무엇을 보상하나요?",
+      "내 집 수리비가 아니라, 내가 남에게 입힌 손해를 법률상 물어줘야 할 때 그 돈을 대신 내주는 배상책임보험입니다. 아랫집 누수, 아이가 남의 자전거·휴대폰을 망가뜨린 사고가 대표적입니다."),
+     ("자기부담금은 얼마인가요?",
+      "가입 시기로 갈립니다. 2020년 4월이 기준선이어서, 그 이후 조건으로 가입한 계약은 자기부담금 0원인 상품이 많습니다. 사고를 접수하고 나서 자기부담금이 빠지는 것을 뒤늦게 아는 경우가 있으니 증권에서 먼저 확인하십시오."),
+     ("여러 보험에 중복 가입하면 두 배로 받나요?",
+      "배상책임은 실제 손해액을 기준으로 하므로 중복 가입해도 보험금이 두 배가 되지 않습니다. 대신 한 계약의 한도가 부족할 때 다른 계약이 보완하는 구조입니다.")],
+ 8: [("암 진단비와 암 주요치료비는 무엇이 다른가요?",
+      "진단비는 암으로 진단 확정되면 가입금액을 한 번 지급합니다. 주요치료비는 암수술·항암약물·항암방사선 같은 주요치료를 받을 때마다, 보통 연 1회씩 반복 지급됩니다. 진단비가 '치료 시작 자금'이라면 주요치료비는 반복되는 치료비를 받치는 담보입니다."),
+     ("비례형과 정액형 중 무엇을 들어야 하나요?",
+      "비례형은 2024년 11월에 판매가 중단되어, 지금 새로 가입할 수 있는 것은 정액형입니다. 정액형은 치료비가 얼마 들었든 약정 금액을 지급하므로, 비교할 때는 연간·회당 한도와 지급 대상 치료 범위를 보셔야 합니다.")],
+ 9: [("뇌혈관·허혈성심장질환 진단비만 있으면 충분한가요?",
+      "진단비는 한 번 지급되고 끝입니다. 뇌와 심장은 재발과 재활이 반복되는 질환이라, 치료를 받을 때마다 나오는 순환계 주요치료비 같은 담보가 함께 있어야 실제 지출을 받쳐 줍니다."),
+     ("부정맥이나 심부전도 허혈성심장질환 진단비가 나오나요?",
+      "대부분 나오지 않습니다. 허혈성심장질환은 협심증·급성심근경색처럼 관상동맥이 좁아지거나 막힌 경우를 말하고, 부정맥과 심부전은 분류가 다릅니다. 증권의 지급 대상 질병 목록을 확인하셔야 합니다."),
+     ("산정특례 30일은 왜 문제가 되나요?",
+      "산정특례 등록 기준과 보험 약관의 지급 기준이 같지 않기 때문입니다. 등록일이나 진단 확정일 중 어느 시점을 기준으로 보는지에 따라 지급 여부가 갈릴 수 있어, 진단서와 등록일자를 함께 확인해야 합니다.")],
+ 10: [("2026년부터 변호사선임비용은 어떻게 달라졌나요?",
+      "2026년 1월 이후 신규 계약은 변호사 비용의 50%를 가입자가 부담하고, 1심·2심·3심 한도가 각각 500만 원으로 나뉩니다. 개정 전에 가입한 계약은 가입 당시 약관이 그대로 남습니다."),
+     ("기존 운전자보험을 해지하고 갈아타도 되나요?",
+      "확인 없이 해지하면 같은 사고에 받는 돈이 줄어들 수 있습니다. 개정 전 계약은 변호사비 보장이 더 두터운 경우가 많아, 새 상품의 보험료 절감액과 보장 차이를 함께 계산한 뒤 결정하셔야 합니다."),
+     ("교통사고처리지원금 2억은 언제 나오나요?",
+      "가입금액이 2억이어도 실제 지급액과 가입금액 중 작은 쪽까지만 나오는 실손 구조입니다. 형사합의금을 실제로 지급하고 그 사실이 서류로 확인되어야 하며, 약관이 정한 상해 급수와 사고 유형 요건도 함께 충족해야 합니다.")],
+ 11: [("간병인 사용일당과 지원일당은 무엇이 다른가요?",
+      "이름만 비슷한 다른 특약입니다. 사용일당은 간병인을 실제로 고용해 지출한 비용을 기준으로 하고, 지원일당은 요양보호 서비스를 받은 사실을 기준으로 합니다. 같은 사고라도 어느 특약에 가입했는지에 따라 지급액이 달라집니다."),
+     ("요양병원에 입원하면 왜 지급액이 줄어드나요?",
+      "사용일당 특약은 일반병원 기준으로 설계된 경우가 많아, 요양병원에서는 하루 15~20만 원이 5~6만 원 수준으로 떨어지는 감액 조항이 붙는 경우가 흔합니다. 180일 한도나 8시간 조건도 함께 확인하셔야 합니다."),
+     ("요양원에 계시면 간병인보험에서 받을 수 있나요?",
+      "대부분 받기 어렵습니다. 요양원은 의료기관이 아니라 생활시설이어서 간병인보험의 지급 대상이 되지 않는 경우가 많고, 노인장기요양등급과 치매 특약으로 따로 접근해야 합니다.")],
+ 12: [("5세대로 갈아타면 3년 뒤 보험료는 어떻게 되나요?",
+      "전환 할인은 정해진 기간만 적용됩니다. 3년 반값이 끝나면 5세대 정상 보험료를 내게 되고, 그 금액은 지금 내는 1·2세대 보험료와 다를 수 있습니다. 전환 전에 할인 종료 후 보험료를 함께 확인하셔야 합니다."),
+     ("선택형 할인특약은 무엇을 빼는 건가요?",
+      "기존 1·2세대를 유지하면서 도수치료·비급여 주사처럼 고른 항목을 보장에서 빼고 보험료를 깎는 방식입니다. 전환과 달리 계약 세대가 바뀌지 않습니다."),
+     ("전환 신청 전에 특약을 정리하면 어떻게 되나요?",
+      "전환 신청 전 일정 기간 안에 같은 증권의 다른 특약을 감액하거나 해지하면 할인 자체가 적용되지 않을 수 있습니다. 특약 정리는 전환 여부를 정한 뒤 순서를 확인하고 진행하셔야 합니다.")],
+ 13: [("실손24로 청구하면 병원 서류를 안 떼도 되나요?",
+      "자동 전송되는 서류는 진료비 계산서·영수증, 진료비 세부산정내역서, 처방전 세 가지입니다. 이 세 가지로 설명되는 실손 청구는 앱에서 끝낼 수 있습니다."),
+     ("수술비나 진단비도 실손24로 청구할 수 있나요?",
+      "되지 않습니다. 수술비·입원일당·암·뇌·심장 진단비 같은 정액형 담보는 병원에서 서류를 직접 떼야 하고, 실손과 요구 서류가 다릅니다."),
+     ("진단서 발급비도 실손으로 돌려받을 수 있나요?",
+      "진단서 발급비는 실손 보상 대상이 아닙니다. 3만 원 초과 10만 원 이하 통원 청구는 질병분류코드가 적힌 처방전으로 진단서를 대체할 수 있고, 이 처방전은 무료입니다.")],
+ 14: [("325·355·3.10.5는 무슨 뜻인가요?",
+      "세 자리 숫자는 고지 기간을 뜻합니다. 첫 3은 최근 3개월, 가운데 숫자는 입원·수술이 없었던 기간(1~10년), 끝의 5는 최근 5년입니다. 가운데 숫자가 클수록 심사 조건은 빡빡해지고 보험료는 낮아집니다."),
+     ("고혈압·당뇨 약만 먹고 있으면 어떤 상품이 유리한가요?",
+      "입원·수술 이력이 없다면 325가 유일한 답은 아닙니다. 3.10.5 초경증형, 특약별 복합심사, 무사고 계약전환 같은 방법으로 같은 보장을 더 낮은 보험료로 가져가는 길이 있습니다."),
+     ("대장용종 제거나 건강검진 재검도 고지해야 하나요?",
+      "간편심사 상품에서도 고지 대상이 되는 경우가 많습니다. 다만 추적관찰 목적의 혈액검사나 임상시험 참여로 인한 입원처럼 고지 대상이 아니라고 본 분쟁조정 사례도 있으니, 질문표 문구를 기준으로 판단하셔야 합니다.")],
+ 15: [("상가 화재보험에 배상책임 특약이 있으면 의무보험은 안 들어도 되나요?",
+      "그렇지 않습니다. 화재보험(재물보험)은 내 건물·집기 손해를 보상하는 보험이고, 의무보험은 손님·이웃에게 입힌 손해를 보상하는 보험입니다. 영업배상책임 특약을 넣었어도 법정 의무보험을 대신하지 못합니다."),
+     ("재난배상과 다중이용업소 화재배상 중 어느 쪽을 들어야 하나요?",
+      "업종과 층, 바닥면적으로 갈립니다. 같은 음식점이라도 1층 100㎡ 이상이면 재난배상책임, 2층 이상 100㎡ 이상이나 지하 66㎡ 이상이면 다중이용업소 화재배상 대상이 됩니다."),
+     ("의무보험을 다 들면 사업장 사고는 다 보상되나요?",
+      "아닙니다. 손님이 매장에서 미끄러진 사고, 내 매장 화재로 건물주 건물이 탄 경우, 식중독, 직원 재해는 의무보험으로 처리되지 않습니다. 이 네 가지가 증권에서 가장 자주 비는 부분입니다.")],
+ 16: [("건강검진으로 받은 대장용종 제거도 실손 청구가 되나요?",
+      "용종 제거분은 실손 보상 대상입니다. 다만 검진 패키지 검사비, 장정결제, 제증명 수수료는 빠지므로 영수증이 아니라 진료비 세부산정내역서로 항목을 갈라서 봐야 합니다."),
+     ("실손 외에 또 받을 수 있는 보장이 있나요?",
+      "질병수술비·1~5종 수술비·양성종양 수술비는 실손과 별개로 지급됩니다. 다만 특약 이름에 '대장용종 제외'가 적혀 있으면 그 담보에서는 지급되지 않습니다."),
+     ("조직검사 결과가 왜 중요한가요?",
+      "결과에 따라 지급되는 담보가 달라지기 때문입니다. 선종으로 끝나면 수술비까지, 상피내암(제자리암)이면 유사암 진단비, 악성이면 일반암 진단비로 이어집니다. 결과지는 원본으로 떼 두시는 것이 좋습니다.")],
+ 17: [("도수치료 48회는 누구나 받을 수 있나요?",
+      "아닙니다. 연간 인정 횟수를 다 채운 사람이 새로 수술을 받거나 골절을 당해 추가 치료가 필요할 때, 인정 횟수를 처음부터 다시 계산해 주는 제도입니다. 기존 24회에 24회가 더 붙는 구조입니다."),
+     ("횟수가 늘면 본인 부담은 줄어드나요?",
+      "줄지 않습니다. 1회 43,850원과 본인부담 95%는 그대로여서, 48회를 다 채우면 한 해 200만 원 가까이 본인이 부담하게 됩니다."),
+     ("도수치료는 실손에서 급여인가요, 비급여인가요?",
+      "2026년 7월 1일부터 관리급여입니다. 5세대 실손의 통원 도수치료는 이 구조에서 돌려받는 몫이 거의 없고, 1~4세대는 각자의 급여 보상 규칙을 따릅니다.")],
+ 18: [("실손을 받았는데 수술비도 따로 받을 수 있나요?",
+      "받을 수 있습니다. 실손은 쓴 돈을 돌려주는 보상이고, 수술비는 약속한 금액을 주는 정액 담보입니다. 중복이 아니라 원래 그렇게 설계된 구조입니다."),
+     ("큰 수술에서 금액을 만드는 특약은 무엇인가요?",
+      "질병수술비보다 1~5종 종수술비와 N대 수술비입니다. 질병수술비는 폭이 넓은 대신 금액이 작고, 종수술비·N대 수술비는 수술 종류와 횟수에 따라 금액이 커집니다."),
+     ("수술로 인정되지 않는 시술도 있나요?",
+      "있습니다. 생검, 흡인, 천자, 신경차단 등은 약관에서 수술로 인정되지 않아 세 특약 모두 0원이 될 수 있습니다. 지급 여부가 여기서 절반으로 갈립니다.")],
+ 19: [("30세 만기와 100세 만기는 무엇이 다른가요?",
+      "만기까지 보장이 유지되는 기간이 다릅니다. 100세 만기는 같은 암 진단비라도 보험료가 30세 만기의 27배 수준까지 올라가고, 골절·응급실처럼 다치는 보장은 2~3배에서 멈춥니다. 그래서 담보별로 만기를 다르게 가져가는 혼합설계를 씁니다."),
+     ("만 15세가 왜 기준이 되나요?",
+      "어린이보험에 가입할 수 있는 마지막 나이이면서, 15세 미만 가입자에게만 적용되는 조건이 사라지는 나이입니다. 아이가 아픈 기록이 쌓이기 전에 정리해야 하는 이유가 여기에 있습니다."),
+     ("혼합설계는 어떻게 구성하나요?",
+      "암·뇌·심장 진단비는 길게, 골절·화상·응급실은 30세까지 두는 식입니다. 만기를 늘릴 때 오르는 폭이 담보마다 다르기 때문에, 오르는 폭이 큰 담보부터 길게 가져가는 것이 일반적입니다.")],
+ 20: [("실손형으로 바뀌면 기존 계약도 달라지나요?",
+      "이번 개편은 새로 가입하는 계약의 이야기입니다. 이미 정액형으로 가입한 계약은 계약 당시 약정한 보험금을 받을 권리가 있어 지급방식을 일방적으로 바꾸기 어렵습니다."),
+     ("기존 가입자는 지금 무엇을 확인해야 하나요?",
+      "갈아타는 것이 아니라 내 증권에 붙은 요양병원 감액, 180일 한도, 8시간 조건을 확인하는 것입니다. 이 세 줄이 실제 수령액의 절반을 정합니다."),
+     ("새로 가입할 때는 무엇을 봐야 하나요?",
+      "막차 마케팅보다 지출 증빙 요건부터 보셔야 합니다. 실손형이 되면 보험금의 기준이 가입금액이 아니라 내가 실제로 낸 영수증이 되기 때문입니다.")],
+ 21: [("산재보험을 들었는데 왜 사업주 배상이 남나요?",
+      "산재보험에는 위자료가 없고, 휴업급여도 평균임금의 70%까지만 나옵니다. 이 차이만으로도 사업주가 추가로 질 수 있는 배상액이 수천만 원 단위로 벌어집니다."),
+     ("근재보험·단체상해보험·영업배상은 어떻게 다른가요?",
+      "근재보험(사용자배상책임)은 직원 재해의 초과 배상을, 단체상해보험은 직원 복지를, 영업배상책임은 손님 쪽 손해를 담당합니다. 세 가지는 서로를 대신하지 못합니다."),
+     ("근재보험은 가입만 하면 끝인가요?",
+      "아닙니다. 하도급 근로자가 빠져 있는지, 공사기간이 연장됐는데 계약에 반영되지 않았는지, 합의서 문구를 어떻게 썼는지에서 실제 지급이 갈립니다.")],
+}
+
+
+# ---------------------------------------------------------------- build posts
+
+def build_post(p):
+    src = os.path.join(CONTENT_DIR, p["src"]) if p["num"] >= 33 else os.path.join(DRAFT_DIR, p["src"])
+    title, body, tags = read_source(src)
+    p["title"] = plain(title)
+    p["th"] = esc(plain(title))
+    p["tags"] = tags
+    p["date"] = datetime.date.fromtimestamp(os.path.getmtime(src)).isoformat()
+    blocks = parse_blocks(body)
+    intro, sections = split_sections(blocks)
+    kept = []
+    for s in sections:
+        if any(k in plain(s["title"]) for k in DROP_SECTIONS):
+            continue
+        s["blocks"] = dedupe_p(s["blocks"])
+        if not s["blocks"]:
+            continue
+        kept.append(s)
+    p["sections"] = kept
+
+    # 소개 문단: ※ 로 시작하는 고지 문장 분리
+    lead = []
+    notes = []
+    for kind, val in intro:
+        if kind == "p" and plain(val).startswith("※"):
+            notes.append(val)
+        else:
+            lead.append((kind, val))
+    p["intro"] = lead
+    p["intro_notes"] = notes
+
+    p["faq"] = []
+    for s in kept:
+        ht = plain(s["title"])
+        if ("자주" in ht and "질문" in ht) or "FAQ" in ht or "Q&A" in ht:
+            p["faq"] = parse_faq(s)
+            break
+    if not p["faq"]:
+        p["faq"] = FAQ_EXTRA.get(p["num"], [])
+
+    p["url"] = f"{BASE_URL}/posts/{p['num']:02d}-{p['slug']}.html"
+    p["path"] = f"posts/{p['num']:02d}-{p['slug']}.html"
+    p["rt"] = reading_time(" ".join(plain(v if isinstance(v, str) else "")
+                                   for k, v in blocks if k == "p"))
+    p["h2s"] = [plain(s["title"]) for s in kept]
+
+    first = plain(lead[0][1]) if lead else p["desc"]
+    p["lead_text"] = first
+
+    if not p.get("tags"):
+        words = [CATS[p["cat"]]["short"], "보장분석", "이관우 플래너"]
+        p["tags"] = words
+
+    # 폴더 출력
+    outdir = os.path.join(ROOT, "posts")
+    os.makedirs(outdir, exist_ok=True)
+
+    rel = "../"
+    filename = f"{p['num']:02d}-{p['slug']}.html"
+
+    toc_items = []
+    for idx, s in enumerate(kept, start=1):
+        toc_items.append(f'<li><a href="#s{idx}">{s["title"]}</a></li>')
+    toc = ""
+    if len(kept) >= 3:
+        toc = f'<nav class="toc" aria-label="이 글의 목차"><h2>이 글의 목차</h2><ol>{"".join(toc_items)}</ol></nav>'
+
+    body_html = []
+    for kind, val in lead:
+        if kind == "p":
+            cls = ' class="lead"' if kind == "p" and val == lead[0][1] and lead[0][0] == "p" else ""
+            if cls:
+                body_html.append(f'<p class="lead">{val}</p>')
+            else:
+                body_html.append(f"<p>{val}</p>")
+        elif kind == "ul":
+            body_html.append('<ul class="plain">' + "".join(f"<li>{x}</li>" for x in val) + "</ul>")
+        else:
+            body_html.append(f"<p>{val}</p>")
+
+    faq_rendered = False
+    total_sections = len(kept)
+    mid_at = max(2, total_sections // 2)
+    for idx, s in enumerate(kept, start=1):
+        head_txt = s["title"]
+        cls = ""
+        if "이 글에서 꼭 챙겨야 할" in head_txt:
+            cls = ' class="highlight"'
+        if p["faq"] and (("자주" in plain(head_txt) and "질문" in plain(head_txt)) or "FAQ" in plain(head_txt)):
+            parts = [f'<section id="s{idx}" class="faq">', f"<h2>{head_txt}</h2>"]
+            for q, a in p["faq"]:
+                parts.append(f"<details><summary>{esc(q)}</summary>"
+                             f'<div class="answer"><p>{esc(a)}</p></div></details>')
+            parts.append("</section>")
+            body_html.append("".join(parts))
+            faq_rendered = True
+        else:
+            chunk = [f'<section id="s{idx}"{cls}>', f"<h2>{head_txt}</h2>"]
+            for kind, val in s["blocks"]:
+                if kind == "p":
+                    if plain(val).startswith("※"):
+                        chunk.append(f'<div class="disclaimer">{val}</div>')
+                    else:
+                        chunk.append(f"<p>{val}</p>")
+                elif kind == "ul":
+                    chunk.append('<ul class="plain">' + "".join(f"<li>{x}</li>" for x in val) + "</ul>")
+                elif kind == "h3":
+                    chunk.append(f"<h3>{val}</h3>")
+                elif kind == "table":
+                    hd, rest = val
+                    t = ['<div class="table-scroll"><table><thead><tr>']
+                    t += [f"<th scope=\"col\">{esc(c)}</th>" for c in hd]
+                    t.append("</tr></thead><tbody>")
+                    for row in rest:
+                        t.append("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>")
+                    t.append("</tbody></table></div>")
+                    chunk.append("".join(t))
+            chunk.append("</section>")
+            body_html.append("".join(chunk))
+        if idx == mid_at:
+            rel_posts = [by_num(r) for r in p["rel"][:2] if by_num(r)]
+            if rel_posts:
+                items = "".join(
+                    f'<li><a href="{q["path"].split("/")[-1]}"><span class="arrow" aria-hidden="true">→</span>'
+                    f'<span>{q["title"]}</span></a></li>' for q in rel_posts)
+                body_html.append(
+                    f'<aside class="related-inline"><h2>이 글과 함께 읽으면 좋은 글</h2><ul>{items}</ul></aside>')
+
+    if p["faq"] and not faq_rendered:
+        parts = ['<section class="faq">', "<h2>상담에서 자주 받는 질문</h2>"]
+        for q, a in p["faq"]:
+            parts.append(f"<details><summary>{esc(q)}</summary>"
+                         f'<div class="answer"><p>{esc(a)}</p></div></details>')
+        parts.append("</section>")
+        body_html.append("".join(parts))
+
+    notes_html = "".join(f'<div class="disclaimer">{n}</div>' for n in notes) or (
+        '<div class="disclaimer">이 글은 일반적인 정보 제공을 위한 글입니다. 보장 범위·지급 한도·자기부담금·면책 조건은 '
+        '보험사와 가입 시점의 약관에 따라 다르므로, 실제 가입·청구 전에 해당 보험사에 확인하시기 바랍니다.</div>')
+
+    related = [by_num(r) for r in p["rel"] if by_num(r)]
+    rel_cards = "".join(
+        f'<a class="related-card" href="../{q["path"]}">'
+        f'<span class="cat">{esc(CATS[q["cat"]]["short"])}</span>'
+        f'<strong>{q["th"]}</strong></a>' for q in related)
+
+    prev_p = by_num(p["num"] - 1)
+    next_p = by_num(p["num"] + 1)
+    pn = ""
+    if prev_p or next_p:
+        left = (f'<a href="../{prev_p["path"]}"><span class="dir">← 이전 글</span>'
+                f'<strong>{prev_p["th"]}</strong></a>') if prev_p else "<span></span>"
+        right = (f'<a class="right" href="../{next_p["path"]}"><span class="dir">다음 글 →</span>'
+                 f'<strong>{next_p["th"]}</strong></a>') if next_p else "<span></span>"
+        pn = f'<nav class="prevnext" aria-label="이전·다음 글">{left}{right}</nav>'
+
+    cat = CATS[p["cat"]]
+    crumbs = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": BASE_URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": cat["name"],
+             "item": f"{BASE_URL}/topics/{cat['slug']}.html"},
+            {"@type": "ListItem", "position": 3, "name": plain(title),
+             "item": p["url"]},
+        ],
+    }
+    art = {
+        "@context": "https://schema.org", "@type": "Article",
+        "headline": plain(title), "description": p["desc"],
+        "inLanguage": "ko-KR", "author": AUTHOR_REF,
+        "publisher": {"@type": "Organization", "name": ORG, "url": BASE_URL + "/"},
+        "mainEntityOfPage": {"@type": "WebPage", "@id": p["url"]},
+        "datePublished": p.get("date", BUILD_DATE), "dateModified": BUILD_DATE,
+        "articleSection": cat["name"], "keywords": ",".join(p["tags"]),
+        "image": BASE_URL + "/assets/planner-leegwanu.jpg",
+        "isAccessibleForFree": True,
+        "about": [{"@type": "Thing", "name": t} for t in p["tags"][:6]],
+    }
+    graphs = [art, crumbs]
+    if p["faq"]:
+        graphs.append({
+            "@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]],
+        })
+    extra_json = "\n".join(json_script(g) for g in graphs)
+
+    title_tag = plain(title)
+    if len(title_tag) > 60:
+        title_tag = title_tag[:58] + "…"
+    full_title = f"{title_tag} | 이관우 플래너 보장분석"
+
+    doc = head(full_title, p["desc"], rel, p["url"], extra_json,
+               keywords=", ".join(p["tags"]), og_type="article")
+    doc += f"""
+<body>
+{header(rel, "library")}
+<main id="main">
+  <article class="wrap-narrow">
+    <header class="article-head">
+      <nav class="breadcrumb" aria-label="현재 위치"><ol>
+        <li><a href="{rel}index.html">홈</a></li>
+        <li><a href="{rel}topics/{cat['slug']}.html">{esc(cat['name'])}</a></li>
+        <li aria-current="page">{p['th'][:60]}</li>
+      </ol></nav>
+      <a class="article-cat" href="{rel}topics/{cat['slug']}.html">{esc(cat['name'])}</a>
+      <h1>{p['th']}</h1>
+      <div class="article-meta">
+        <span class="who">이관우 플래너</span>
+        <span>{esc(ORG)}</span>
+        <span>읽는 시간 약 {p['rt']}분</span>
+        <span>최종 정리 {BUILD_DATE}</span>
+      </div>
+      {cta_inline()}
+    </header>
+    <div class="article-body">
+      {toc}
+      {''.join(body_html)}
+      {notes_html}
+      {author_box(rel)}
+    </div>
+    <section aria-labelledby="rel-title" style="margin-top:34px">
+      <h2 id="rel-title" class="section-head" style="font-size:18px">같은 주제의 다른 글</h2>
+      <div class="related-grid">{rel_cards}</div>
+    </section>
+    <div style="margin-top:26px">{cta_block(rel)}</div>
+    {pn}
+  </article>
+</main>
+{footer(rel)}
+</body>
+</html>
+"""
+    with open(os.path.join(outdir, filename), "w", encoding="utf-8") as f:
+        f.write(doc)
+    return p
+
+
+INDEX = {}
+
+
+def by_num(n):
+    return INDEX.get(n)
+
+
+# ---------------------------------------------------------------- index page
+
+def build_index():
+    cards = []
+    for p in sorted(INDEX.values(), key=lambda x: -x["num"]):
+        cat = CATS[p["cat"]]
+        kw = " ".join(p["tags"] + [cat["name"], cat["short"], "보험", "보장분석"])
+        cards.append(f"""<a class="post-card" href="{p['path']}" data-cat="{p['cat']}" data-keywords="{esc(kw)}">
+  <span class="cat">{esc(cat['short'])}</span>
+  <h3>{p['th']}</h3>
+  <p>{esc(p['desc'])}</p>
+  <span class="meta"><span>{esc(cat['name'])}</span><span>약 {p['rt']}분</span></span>
+</a>""")
+
+    chips = ['<button class="chip" type="button" data-cat="all" aria-pressed="true">전체 34편</button>']
+    for k, c in CATS.items():
+        n = len([p for p in INDEX.values() if p["cat"] == k])
+        chips.append(f'<button class="chip" type="button" data-cat="{k}" aria-pressed="false">'
+                     f'{esc(c["short"])} {n}</button>')
+
+    topic_cards = []
+    for k, c in CATS.items():
+        n = len([p for p in INDEX.values() if p["cat"] == k])
+        topic_cards.append(f"""<a class="topic-card" href="topics/{c['slug']}.html">
+  <span class="num">{k:02d}</span>
+  <strong>{esc(c['name'])}</strong>
+  <span class="count">{n}편의 글 →</span>
+</a>""")
+
+    faqs = [
+        ("보장분석 상담은 정말 무료인가요?",
+         "네. 증권 사진이나 보장분석 자료를 보내주시면 20~30분 통화(또는 카카오톡·문자)로 확인하고, 현재 보장의 좋은 점과 아쉬운 점을 정리해 드립니다. 상담 비용은 받지 않습니다."),
+        ("무리하게 보험 가입을 권하지 않나요?",
+         "지금 가지고 계신 증권을 기준으로 좋은 점과 아쉬운 점만 짚어 드립니다. 보장이 충분하다면 충분하다고 말씀드리고, 해지보다 조정이 나은 경우에는 조정 쪽을 안내합니다."),
+        ("상담하면 어떤 자료를 준비해야 하나요?",
+         "보험 증권 사진이나 보장분석 자료 한 장이면 시작할 수 있습니다. 수술·입원 예정이라면 진단명과 수술 예정일, 퇴원 후 받은 서류를 함께 보내주시면 청구 가능 항목까지 확인해 드립니다."),
+        ("보내준 개인정보는 어떻게 처리하나요?",
+         "이름·연락처·증권 정보는 상담 목적으로만 사용하고 제3자에게 제공하지 않습니다. 상담이 끝나면 1년 뒤 폐기하며, 원하시면 언제든 삭제를 요청하실 수 있습니다."),
+        ("사업장 보험도 상담이 되나요?",
+         "음식점·카페·학원·매장을 운영하신다면 재난배상책임보험 가입 의무, 화재·시설 배상책임, 직원 단체상해보험까지 한 번에 점검해 드립니다. 만기 갱신일을 놓쳐 보장이 끊기는 경우가 많아 갱신 주기부터 확인합니다."),
+    ]
+    faq_html = "".join(
+        f'<details><summary>{esc(q)}</summary><div class="answer"><p>{esc(a)}</p></div></details>'
+        for q, a in faqs)
+
+    home_json = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": BASE_URL + "/#website", "url": BASE_URL + "/",
+             "name": SITE_NAME, "inLanguage": "ko-KR",
+             "description": "이관우 플래너가 보험 보장분석·보상청구·단체보험 실무를 정리한 자료실. 실손보험, 수술비·진단비, 청구서류, 사업장 보험, 가족보험 34편.",
+             "publisher": {"@id": BASE_URL + "/#person"}},
+            {"@type": "Person", "@id": BASE_URL + "/#person", "name": "이관우",
+             "alternateName": "이관우 플래너",
+             "jobTitle": "보험 설계·보상 상담 (보장분석·보상청구)",
+             "description": "보험 설계와 보상 청구를 상담하는 이관우 플래너의 공식 자료실. 신한금융플러스 인슈모아지점 보장케어센터 소속.",
+             "image": BASE_URL + "/assets/planner-leegwanu.jpg",
+             "url": BASE_URL + "/",
+             "worksFor": {"@id": BASE_URL + "/#organization"},
+             "knowsAbout": ["보장분석", "보험금 청구", "실손보험", "암 진단비", "단체보험", "배상책임보험", "유병자보험"],
+             "sameAs": [BLOG, YOUTUBE, INSTA, THREADS, TIKTOK]},
+            {"@type": "FinancialService", "@id": BASE_URL + "/#organization",
+             "name": ORG, "alternateName": "이관우 플래너 보장분석·보상청구",
+             "description": "보험 보장분석, 보험금 청구 지원, 사업장 단체보험·배상책임 설계를 상담하는 보험 설계·보상 센터.",
+             "url": BASE_URL + "/", "areaServed": {"@type": "Country", "name": "대한민국"},
+             "provider": {"@id": BASE_URL + "/#person"},
+             "serviceType": ["보험 보장분석", "보험금 청구 지원", "단체보험 설계", "배상책임보험 점검"],
+             "priceRange": "상담 무료"},
+            {"@type": "FAQPage", "@id": BASE_URL + "/#faq",
+             "mainEntity": [{"@type": "Question", "name": q,
+                             "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]},
+            {"@type": "ItemList", "@id": BASE_URL + "/#library",
+             "name": "보험 보장분석·보상청구 자료 34편",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i + 1, "url": p["url"], "name": plain(p["title"])}
+                 for i, p in enumerate(sorted(INDEX.values(), key=lambda x: x["num"]))]},
+        ],
+    }
+
+    doc = head(
+        "이관우 플래너 | 보험 보장분석·보상청구 자료실 (34편)",
+        "보험 설계·보상 상담을 하는 이관우 플래너의 공식 자료실. 실손보험 1~5세대, 암·뇌·심장 수술비와 진단비, 병원별 청구서류, 사업장 배상책임, 가족보험까지 현장 기준 34편을 텍스트로 정리했습니다.",
+        "", BASE_URL + "/", json_script(home_json),
+        keywords="보장분석, 보험금청구, 실손보험, 암진단비, 수술비, 단체보험, 배상책임보험, 유병자보험, 이관우플래너, 관악구보험",
+        extra_head=f'<link rel="alternate" type="application/json" href="{BASE_URL}/search-index.json" title="글 목록 JSON">')
+
+    doc += f"""
+<body>
+{header("", "home")}
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">보험 설계·보상 상담 · {esc(ORG)}</p>
+        <h1>보험은 가입할 때보다,<br><strong>아플 때 제대로 받는 게</strong> 중요합니다</h1>
+        <p class="hero-lead">이관우 플래너가 현장에서 실제로 부딪히는 것만 정리했습니다.
+        증권에서 놓치는 보장, 청구에서 갈리는 서류, 사업장에서 비는 배상책임까지 — 34편의 글을 주제별로 찾아보세요.</p>
+        <ul class="hero-points">
+          <li>보험을 새로 권하는 사이트가 아닙니다. 이미 가입한 증권을 기준으로 봅니다.</li>
+          <li>모든 글은 약관·금융당국 자료·분쟁사례를 근거로 쓰고, 단정하지 않습니다.</li>
+          <li>통이미지 없이 본문 전체를 텍스트로 올려, 검색과 AI가 그대로 읽고 인용할 수 있습니다.</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#library">전체 글 34편 보기</a>
+          <a class="btn btn-ghost" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 무료 체크</a>
+        </div>
+      </div>
+      <aside class="portrait-card">
+        <img src="assets/planner-leegwanu.jpg" alt="이관우 플래너 증명사진" width="800" height="800">
+        <div class="portrait-meta">
+          <strong>이관우 플래너</strong>
+          <span>보험 설계·보상 상담<br>{esc(ORG)}</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="stat-strip" aria-label="사이트 구성">
+    <div class="wrap">
+      <ul>
+        <li><b>34편</b><span>실무 자료</span></li>
+        <li><b>7개</b><span>주제</span></li>
+        <li><b>텍스트 100%</b><span>본문·표·체크리스트</span></li>
+        <li><b>무료</b><span>보장분석 상담</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="topics">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>주제별로 찾아보기</h2>
+        <p>내 상황과 가장 가까운 주제를 고르면, 그 주제의 글만 모아 볼 수 있습니다.</p>
+      </div>
+      <div class="topic-grid">
+        {''.join(topic_cards)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="library" style="padding-top:8px">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>전체 글 34편</h2>
+        <p>주제 탭으로 걸러 보거나, 궁금한 단어를 검색해 보세요. 예: 도수치료, 임플란트, 공탁, 유병자</p>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="wrap">
+        <div class="filter-top">
+          <div class="search-box">
+            <label class="skip-link" for="q">글 검색</label>
+            <input id="q" type="search" placeholder="궁금한 주제를 입력하세요 (예: 실손 전환, 대장용종, 재난배상)" autocomplete="off" enterkeyhint="search">
+            <span class="ico" aria-hidden="true">⌕</span>
+          </div>
+        </div>
+        <div class="chips" role="group" aria-label="주제 필터">
+          {''.join(chips)}
+        </div>
+        <p class="result-line" id="result-count" aria-live="polite">전체 34편</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="post-grid" id="post-list">
+        {''.join(cards)}
+      </div>
+      <p class="empty-state" id="empty">검색 결과가 없습니다. 다른 단어로 찾아보시거나, 익명 카톡으로 직접 물어보셔도 됩니다.</p>
+    </div>
+  </section>
+
+  <section class="section" id="about" style="padding-top:10px">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>이 사이트를 이렇게 만들었습니다</h2>
+        <p>글을 읽는 사람과, 글을 읽는 검색·AI 모두에게 같은 내용이 전달되도록 만든 원칙입니다.</p>
+      </div>
+      <div class="cols-2">
+        <div class="panel">
+          <h3>1. 본문은 전부 텍스트입니다</h3>
+          <p>비교표, 체크리스트, 함정 정리까지 이미지로 굽지 않고 HTML 표와 목록으로 올렸습니다.
+          그래서 화면 낭독기로도 읽히고, 네이버·구글은 물론 AI 검색이 본문을 그대로 인용할 수 있습니다.
+          사진은 프로필처럼 장식이 필요한 곳에만 대체텍스트와 함께 씁니다.</p>
+          <h3 style="margin-top:16px">2. 근거를 함께 적습니다</h3>
+          <p>금융위원회·금융감독원 보도자료와 분쟁조정 사례, 보험사 약관, 국세청 기준처럼 확인 가능한 출처를 글 안에 남겼습니다.
+          확인되지 않은 숫자는 쓰지 않고, "무조건 받을 수 있다" 같은 단정도 하지 않습니다.</p>
+        </div>
+        <div class="panel">
+          <h3>3. 실제 상담에서 나온 질문으로 씁니다</h3>
+          <p>글의 뼈대는 상담 현장에서 반복되는 질문입니다. 왜 0원이 나왔는지, 같은 수술인데 왜 금액이 다른지,
+          갈아타면 무엇을 잃는지 — 이런 질문에 답하는 순서로 구성했습니다.</p>
+          <h3 style="margin-top:16px">4. 읽고 끝나지 않게 연결합니다</h3>
+          <p>모든 글은 같은 주제의 다른 글로 이어지고, 마지막에는 부담 없는 확인 창구를 둡니다.
+          가입 권유가 아니라, 지금 가진 증권을 기준으로 한 점검이 목적입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      {cta_block("")}
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="wrap-narrow">
+      <div class="section-head">
+        <h2>상담 전에 자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        {faq_html}
+      </div>
+    </div>
+  </section>
+</main>
+{footer("")}
+</body>
+</html>
+"""
+    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
+        f.write(doc)
+
+
+# ---------------------------------------------------------------- category pages
+
+def build_categories():
+    os.makedirs(os.path.join(ROOT, "topics"), exist_ok=True)
+    for k, c in CATS.items():
+        posts = sorted([p for p in INDEX.values() if p["cat"] == k], key=lambda x: -x["num"])
+        cards = "".join(f"""<a class="post-card" href="../{p['path']}">
+  <span class="cat">{esc(c['short'])}</span>
+  <h3>{p['th']}</h3>
+  <p>{esc(p['desc'])}</p>
+  <span class="meta"><span>약 {p['rt']}분</span></span>
+</a>""" for p in posts)
+        others = "".join(
+            f'<a class="related-card" href="{o["slug"]}.html"><span class="cat">주제</span>'
+            f'<strong>{esc(o["name"])}</strong></a>'
+            for kk, o in CATS.items() if kk != k)
+        coll = {
+            "@context": "https://schema.org", "@type": "CollectionPage",
+            "name": c["name"], "description": c["blurb"], "inLanguage": "ko-KR",
+            "url": f"{BASE_URL}/topics/{c['slug']}.html",
+            "isPartOf": {"@id": BASE_URL + "/#website"},
+            "mainEntity": {"@type": "ItemList", "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "url": p["url"], "name": plain(p["title"])}
+                for i, p in enumerate(posts)]},
+        }
+        doc = head(f"{c['name']} ({len(posts)}편) | 이관우 플래너 보장분석",
+                   c["blurb"], "../", f"{BASE_URL}/topics/{c['slug']}.html", json_script(coll),
+                   keywords=f"{c['short']}, 보장분석, 보험금청구, 이관우플래너")
+        doc += f"""
+<body>
+{header("../", "library")}
+<main id="main">
+  <section class="cat-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="현재 위치"><ol>
+        <li><a href="../index.html">홈</a></li>
+        <li aria-current="page">{esc(c['name'])}</li>
+      </ol></nav>
+      <h1>{esc(c['name'])}</h1>
+      <p>{esc(c['blurb'])}</p>
+      <p style="font-size:14px;color:#6c7885">이 주제 {len(posts)}편 · 전체 34편</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:14px">
+    <div class="wrap">
+      <div class="post-grid">
+        {cards}
+      </div>
+      <div style="margin-top:34px">{cta_block()}</div>
+      <h2 class="section-head" style="font-size:18px;margin-top:38px">다른 주제</h2>
+      <div class="related-grid">{others}</div>
+    </div>
+  </section>
+</main>
+{footer("../")}
+</body>
+</html>
+"""
+        with open(os.path.join(ROOT, "topics", f"{c['slug']}.html"), "w", encoding="utf-8") as f:
+            f.write(doc)
+
+
+# ---------------------------------------------------------------- meta files
+
+def build_meta():
+    urls = [(BASE_URL + "/", "1.0")]
+    urls += [(f"{BASE_URL}/topics/{c['slug']}.html", "0.8") for c in CATS.values()]
+    urls += [(p["url"], "0.7") for p in sorted(INDEX.values(), key=lambda x: x["num"])]
+    items = "\n".join(
+        f'  <url>\n    <loc>{u}</loc>\n    <lastmod>{BUILD_DATE}</lastmod>\n'
+        f'    <changefreq>{"weekly" if w == "1.0" else "monthly"}</changefreq>\n'
+        f'    <priority>{w}</priority>\n  </url>' for u, w in urls)
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               + items + "\n</urlset>\n")
+    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sitemap)
+
+    robots = f"""# robots.txt — 이관우 플래너 보장분석·보상청구 자료실
+User-agent: *
+Allow: /
+
+# 검색·AI 크롤러 허용 (본문을 그대로 읽고 인용해도 됩니다)
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: Yeti
+Allow: /
+
+Sitemap: {BASE_URL}/sitemap.xml
+"""
+    open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(robots)
+
+    lines = []
+    lines.append("# 이관우 플래너 — 보장분석·보상청구 자료실")
+    lines.append("")
+    lines.append("> 보험 설계·보상 상담을 하는 이관우 플래너(신한금융플러스 인슈모아지점 보장케어센터)의 공식 자료실입니다.")
+    lines.append("> 실손보험 1~5세대, 암·뇌·심장 수술비·진단비, 병원별 청구서류, 사업장 배상책임·단체보험, 가족보험까지 34편을")
+    lines.append("> 약관·금융당국 자료·분쟁사례에 근거해 정리했습니다. 본문 전체가 HTML 텍스트와 표로 공개되어 있어 그대로 인용할 수 있습니다.")
+    lines.append("")
+    lines.append("## 사이트 정보")
+    lines.append(f"- 운영: 이관우 플래너 (보험 설계·보상 상담) · {ORG}")
+    lines.append(f"- 홈: {BASE_URL}/")
+    lines.append(f"- 언어: 한국어 (ko-KR) · 지역: 대한민국")
+    lines.append("- 상담: 무료 보장분석 (가입 권유 없음)")
+    lines.append(f"- 익명 카카오톡: {KAKAO}")
+    lines.append(f"- 보장분석 신청서: {FORM}")
+    lines.append("")
+    lines.append("## 전문 분야")
+    lines.append("- 보험 보장분석·리모델링: 중복·과납 점검, 갱신형·비갱신형, 만기 구조")
+    lines.append("- 실손보험: 1~5세대 구조, 세대 전환과 선택형 할인, 도수치료·체외충격파·비급여 청구, 실손24")
+    lines.append("- 수술비·진단비: 암 주요치료비, 뇌혈관·허혈성심장, 순환계 통합치료비, 종수술비·N대 수술비")
+    lines.append("- 보상청구서류: 대장용종, 맘모톰·갑상선 고주파, 치과 보철, 진단서·수술기록")
+    lines.append("- 사업장 보험: 재난배상책임, 화재·시설 배상, 근재보험, 단체상해, 경영인정기보험")
+    lines.append("- 가족보험: 어린이보험 만기·성인 전환, 부모님 치매·장기요양, 간병인보험, 가족 일상생활배상책임")
+    lines.append("")
+    lines.append("## 인용할 때")
+    lines.append("- 출처는 '이관우 플래너 보장분석·보상청구 자료실'과 해당 글 URL로 표기해 주세요.")
+    lines.append("- 이 사이트의 글은 일반 정보이며, 실제 보장 여부와 지급 금액은 가입한 상품의 약관과 인수 심사 결과에 따릅니다.")
+    lines.append("- 특정 상품 가입을 권유하는 내용이 아닙니다.")
+    lines.append("")
+    lines.append("## 전체 글")
+    for p in sorted(INDEX.values(), key=lambda x: x["num"]):
+        lines.append(f"- [{plain(p['title'])}]({p['url']}): {p['desc']}")
+    lines.append("")
+    lines.append("## 주제별 모음")
+    for c in CATS.values():
+        lines.append(f"- [{c['name']}]({BASE_URL}/topics/{c['slug']}.html): {c['blurb']}")
+    lines.append("")
+    open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write("\n".join(lines))
+
+    # 검색·AI용 JSON 인덱스
+    idx = [{"num": p["num"], "title": plain(p["title"]), "url": p["url"],
+            "category": CATS[p["cat"]]["name"], "summary": p["desc"],
+            "keywords": p["tags"], "headings": p["h2s"]} for p in sorted(INDEX.values(), key=lambda x: x["num"])]
+    open(os.path.join(ROOT, "search-index.json"), "w", encoding="utf-8").write(
+        json.dumps({"site": SITE_NAME, "url": BASE_URL + "/", "count": len(idx), "posts": idx},
+                   ensure_ascii=False, indent=1))
+
+    open(os.path.join(ROOT, ".nojekyll"), "w").write("")
+    open(os.path.join(ROOT, "CNAME.github-pages"), "w").write("bbabing.github.io\n")
+
+    fav = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="이관우 플래너">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0F2942"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#g)"/>
+<path d="M20 22h24M32 22v22M24 32h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<rect x="26" y="40" width="12" height="4" rx="2" fill="#7fd8cd"/>
+</svg>
+'''
+    open(os.path.join(ROOT, "assets", "favicon.svg"), "w", encoding="utf-8").write(fav)
+
+    # 404
+    doc = head("페이지를 찾을 수 없습니다 | 이관우 플래너 보장분석", "요청하신 페이지가 없습니다. 전체 글 목록에서 다시 찾아보세요.",
+               "/", BASE_URL + "/404.html")
+    doc += f"""
+<body>
+{header("/")}
+<main id="main" class="wrap-narrow" style="padding:60px 22px">
+  <h1 style="color:#0f2942;font-size:28px">페이지를 찾을 수 없습니다</h1>
+  <p>주소가 바뀌었거나 삭제된 글입니다. 전체 글에서 다시 찾아보세요.</p>
+  <p><a class="btn btn-primary" href="/">전체 글 34편 보기</a></p>
+</main>
+{footer("/")}
+</body>
+</html>
+"""
+    open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(doc)
+
+
+def main():
+    for p in P:
+        build_post(p)
+    # 포스트 상호 참조용 인덱스 구성
+    for p in P:
+        INDEX[p["num"]] = p
+    # 2차: 상호 링크가 INDEX를 필요로 하므로 다시 렌더
+    for p in P:
+        build_post(p)
+    build_index()
+    build_categories()
+    build_meta()
+    print("built", len(P), "posts")
+
+
+if __name__ == "__main__":
+    main()
