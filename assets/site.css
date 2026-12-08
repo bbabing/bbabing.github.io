@@ -464,6 +464,11 @@ h2.section-head { margin: 0 0 14px; padding: 0; }
   border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .post-figure img { width: 100%; height: auto; border-radius: var(--radius-sm); }
+.post-figure .figure-zoom { display: block; cursor: zoom-in; }
+.post-figure .fig-more {
+  display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 600;
+  color: var(--teal-deep); white-space: nowrap;
+}
 .post-figure figcaption {
   margin: 11px 2px 1px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.7;
 }

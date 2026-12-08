@@ -520,9 +520,12 @@ def figure_html(im, rel=""):
     h = im.get("h", 1200)
     return (
         '<figure class="post-figure">'
+        f'<a class="figure-zoom" href="{rel}assets/posts/{im["file"]}.jpg" target="_blank" rel="noopener">'
         f'<img src="{rel}assets/posts/{im["file"]}.jpg" alt="{esc(im["alt"])}" '
-        f'width="{w}" height="{h}" loading="lazy" decoding="async">'
-        f'<figcaption>{esc(im["cap"])}</figcaption>'
+        f'width="{w}" height="{h}" loading="lazy" decoding="async"></a>'
+        f'<figcaption>{esc(im["cap"])}' 
+        f' <a class="fig-more" href="{rel}assets/posts/{im["file"]}.jpg" target="_blank" rel="noopener" '
+        'aria-label="표 이미지를 원본 크기로 열기">크게 보기</a></figcaption>'
         '</figure>'
     )
 
