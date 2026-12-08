@@ -492,6 +492,8 @@ h2.section-head { margin: 0 0 14px; padding: 0; }
   .cta-inline { padding: 13px 14px; }
   .cta-inline-actions .btn { flex: 1 1 auto; }
   .article-head { padding: 22px 0 4px; }
+  .breadcrumb li:last-child { display: none; }
+  .breadcrumb li:nth-last-child(2)::before { display: none; }
   .article-body > p { font-size: 17px; }
   .article-body > p.lead { font-size: 17.5px; padding: 16px 16px; }
   .article-body h2 { padding-left: 12px; }
