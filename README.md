@@ -1,7 +1,7 @@
 # 이관우 플래너 — 보장분석·보상청구 자료실
 
 보험 설계·보상 상담을 하는 이관우 플래너(신한금융플러스 인슈모아지점 보장케어센터)의 공식 자료실입니다.
-실손보험 1~5세대, 암·뇌·심장 수술비·진단비, 병원별 청구서류, 사업장 배상책임·단체보험, 가족보험까지 34편을 정리했습니다.
+실손보험 1~5세대, 암·뇌·심장 수술비·진단비, 병원별 청구서류, 사업장 배상책임·단체보험, 가족보험까지 39편을 정리했습니다.
 
 - 사이트: https://bbabing.github.io/
 - AI·검색용 요약: https://bbabing.github.io/llms.txt
@@ -10,7 +10,7 @@
 ## 구성
 
 - `index.html` — 메인(주제 필터·키워드 검색)
-- `posts/` — 글 34편 (Article·FAQPage·BreadcrumbList 구조화 데이터 포함)
+- `posts/` — 글 39편 (Article·FAQPage·BreadcrumbList 구조화 데이터 포함)
 - `topics/` — 주제별 모음 7개 (CollectionPage)
 - `llms.txt`, `robots.txt`, `sitemap.xml`, `search-index.json`
 - `build.py` — 원고(`content/`)를 정적 HTML로 변환하는 빌드 스크립트

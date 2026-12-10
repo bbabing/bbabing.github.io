@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """이관우 플래너 — 보장분석·보상청구 자료실 정적 사이트 빌더.
 
-블로그_초안_20261122/ 의 원고(01~32)와 website/content/ 의 신규 원고(33~34)를
+블로그_초안_20261122/ 의 원고(01~32)와 website/content/ 의 신규 원고(33~39)를
 시맨틱 HTML 페이지로 변환하고, 메인·주제 페이지·sitemap·robots·llms.txt를 만든다.
 통이미지 없이 텍스트와 구조화 데이터로만 구성한다.
 """
@@ -31,7 +31,7 @@ BASE_URL = "https://bbabing.github.io"
 SITE_NAME = "이관우 플래너 보장분석·보상청구 자료실"
 BRAND = "이관우 플래너"
 ORG = "신한금융플러스 인슈모아지점 보장케어센터"
-BUILD_DATE = "2026-12-08"
+BUILD_DATE = "2026-12-10"
 KAKAO = "https://open.kakao.com/o/gyvDgeYi"
 FORM = ("https://docs.google.com/forms/d/e/"
         "1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform")
@@ -175,7 +175,24 @@ P = [
     dict(num=34, src="34_실손_선택형할인_5세대전환.md", slug="indemnity-switch-discount", cat=2,
          desc="1·2세대 실손의 선택형 할인과 5세대 전환을 비교했습니다. 비중증 한도·자기부담 변화, 3개월 철회와 6개월 복귀 기준까지 정리했습니다.",
          rel=[12, 17, 6]),
+    dict(num=35, src="35_4세대실손_비급여할증_지급일함정.md", slug="indemnity-noncovered-surcharge", cat=2,
+         desc="4세대 실손 비급여 보험료 차등제를 지급일 기준으로 정리했습니다. 갱신일 3개월 전 마감, 100만 원 경계선의 손익분기, 산정특례 제외 신청까지 12월에 확인할 네 가지입니다.",
+         rel=[22, 17, 12, 34]),
+    dict(num=36, src="36_건강검진전_90일_수술비_암진단비.md", slug="before-checkup-surgery-cancer", cat=3,
+         desc="건강검진 전에 1~5종 수술비와 암·유사암 진단비를 먼저 세우는 이유를 정리했습니다. 365일 규칙과 91일째 보장개시일, 용종 제거가 수술로 잡히는 고지 기준까지입니다.",
+         rel=[16, 32, 28]),
+    dict(num=37, src="37_혈압_콜레스테롤_경계선_건강고지할인_비갱신.md", slug="borderline-health-discount", cat=1,
+         desc="혈압·콜레스테롤 경계선에서 건강고지 할인형과 3대 주요치료비 비갱신을 고르는 기준입니다. 6~10년 고지 기간의 함정과 30년 총납입액 비교법을 정리했습니다.",
+         rel=[32, 27, 28, 36]),
+    dict(num=38, src="38_유병자_간편심사_355_335_325_체크리스트.md", slug="simplified-underwriting-355", cat=1,
+         desc="유병자 간편심사 3·5·5 / 3·3·5 / 3·2·5의 차이와 3개월 칸 판정 기준을 정리했습니다. 당일입원·용종 제거·재검 소견이 어느 칸에 걸리는지 확인 순서까지입니다.",
+         rel=[14, 27, 32, 36]),
+    dict(num=39, src="39_유병자실손_부담보_대안비교.md", slug="simplified-indemnity-waiver", cat=2,
+         desc="일반 실손이 막혔을 때 유병자 실손과 부담보 조건부 인수를 비교했습니다. 자기부담률·비급여 3종 제외, 5년 해제 조항과 손실 계산법을 정리했습니다.",
+         rel=[12, 14, 31, 38]),
 ]
+
+TOTAL = len(P)
 
 # ---------------------------------------------------------------- helpers
 
@@ -1050,7 +1067,7 @@ def build_index():
   <span class="meta"><span>{esc(cat['name'])}</span><span>약 {p['rt']}분</span></span>
 </a>""")
 
-    chips = ['<button class="chip" type="button" data-cat="all" aria-pressed="true">전체 34편</button>']
+    chips = [f'<button class="chip" type="button" data-cat="all" aria-pressed="true">전체 {TOTAL}편</button>']
     for k, c in CATS.items():
         n = len([p for p in INDEX.values() if p["cat"] == k])
         chips.append(f'<button class="chip" type="button" data-cat="{k}" aria-pressed="false">'
@@ -1086,7 +1103,7 @@ def build_index():
         "@graph": [
             {"@type": "WebSite", "@id": BASE_URL + "/#website", "url": BASE_URL + "/",
              "name": SITE_NAME, "inLanguage": "ko-KR",
-             "description": "이관우 플래너가 보험 보장분석·보상청구·단체보험 실무를 정리한 자료실. 실손보험, 수술비·진단비, 청구서류, 사업장 보험, 가족보험 34편.",
+             "description": f"이관우 플래너가 보험 보장분석·보상청구·단체보험 실무를 정리한 자료실. 실손보험, 수술비·진단비, 청구서류, 사업장 보험, 가족보험 {TOTAL}편.",
              "publisher": {"@id": BASE_URL + "/#person"}},
             {"@type": "Person", "@id": BASE_URL + "/#person", "name": "이관우",
              "alternateName": "이관우 플래너",
@@ -1108,7 +1125,7 @@ def build_index():
              "mainEntity": [{"@type": "Question", "name": q,
                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]},
             {"@type": "ItemList", "@id": BASE_URL + "/#library",
-             "name": "보험 보장분석·보상청구 자료 34편",
+             "name": f"보험 보장분석·보상청구 자료 {TOTAL}편",
              "itemListElement": [
                  {"@type": "ListItem", "position": i + 1, "url": p["url"], "name": plain(p["title"])}
                  for i, p in enumerate(sorted(INDEX.values(), key=lambda x: x["num"]))]},
@@ -1116,8 +1133,8 @@ def build_index():
     }
 
     doc = head(
-        "이관우 플래너 | 보험 보장분석·보상청구 자료실 (34편)",
-        "보험 설계·보상 상담을 하는 이관우 플래너의 공식 자료실. 실손보험 1~5세대, 암·뇌·심장 수술비와 진단비, 병원별 청구서류, 사업장 배상책임, 가족보험까지 현장 기준 34편을 텍스트로 정리했습니다.",
+        f"이관우 플래너 | 보험 보장분석·보상청구 자료실 ({TOTAL}편)",
+        f"보험 설계·보상 상담을 하는 이관우 플래너의 공식 자료실. 실손보험 1~5세대, 암·뇌·심장 수술비와 진단비, 병원별 청구서류, 사업장 배상책임, 가족보험까지 현장 기준 {TOTAL}편을 텍스트로 정리했습니다.",
         "", BASE_URL + "/", json_script(home_json),
         keywords="보장분석, 보험금청구, 실손보험, 암진단비, 수술비, 단체보험, 배상책임보험, 유병자보험, 이관우플래너, 관악구보험",
         extra_head=f'<link rel="alternate" type="application/json" href="{BASE_URL}/search-index.json" title="글 목록 JSON">')
@@ -1132,14 +1149,14 @@ def build_index():
         <p class="eyebrow">보험 설계·보상 상담 · {esc(ORG)}</p>
         <h1>보험은 가입할 때보다,<br><strong>아플 때 제대로 받는 게</strong> 중요합니다</h1>
         <p class="hero-lead">이관우 플래너가 현장에서 실제로 부딪히는 것만 정리했습니다.
-        증권에서 놓치는 보장, 청구에서 갈리는 서류, 사업장에서 비는 배상책임까지 — 34편의 글을 주제별로 찾아보세요.</p>
+        증권에서 놓치는 보장, 청구에서 갈리는 서류, 사업장에서 비는 배상책임까지 — {TOTAL}편의 글을 주제별로 찾아보세요.</p>
         <ul class="hero-points">
           <li>보험을 새로 권하는 사이트가 아닙니다. 이미 가입한 증권을 기준으로 봅니다.</li>
           <li>모든 글은 약관·금융당국 자료·분쟁사례를 근거로 쓰고, 단정하지 않습니다.</li>
           <li>통이미지 없이 본문 전체를 텍스트로 올려, 검색과 AI가 그대로 읽고 인용할 수 있습니다.</li>
         </ul>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#library">전체 글 34편 보기</a>
+          <a class="btn btn-primary" href="#library">전체 글 {TOTAL}편 보기</a>
           <a class="btn btn-ghost" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 무료 체크</a>
         </div>
       </div>
@@ -1156,7 +1173,7 @@ def build_index():
   <section class="stat-strip" aria-label="사이트 구성">
     <div class="wrap">
       <ul>
-        <li><b>34편</b><span>실무 자료</span></li>
+        <li><b>{TOTAL}편</b><span>실무 자료</span></li>
         <li><b>7개</b><span>주제</span></li>
         <li><b>텍스트 100%</b><span>본문·표·체크리스트</span></li>
         <li><b>무료</b><span>보장분석 상담</span></li>
@@ -1179,7 +1196,7 @@ def build_index():
   <section class="section" id="library" style="padding-top:8px">
     <div class="wrap">
       <div class="section-head">
-        <h2>전체 글 34편</h2>
+        <h2>전체 글 {TOTAL}편</h2>
         <p>주제 탭으로 걸러 보거나, 궁금한 단어를 검색해 보세요. 예: 도수치료, 임플란트, 공탁, 유병자</p>
       </div>
     </div>
@@ -1195,7 +1212,7 @@ def build_index():
         <div class="chips" role="group" aria-label="주제 필터">
           {''.join(chips)}
         </div>
-        <p class="result-line" id="result-count" aria-live="polite">전체 34편</p>
+        <p class="result-line" id="result-count" aria-live="polite">전체 {TOTAL}편</p>
       </div>
     </div>
     <div class="wrap">
@@ -1299,7 +1316,7 @@ def build_categories():
       </ol></nav>
       <h1>{esc(c['name'])}</h1>
       <p>{esc(c['blurb'])}</p>
-      <p style="font-size:14px;color:#6c7885">이 주제 {len(posts)}편 · 전체 34편</p>
+      <p style="font-size:14px;color:#6c7885">이 주제 {len(posts)}편 · 전체 {TOTAL}편</p>
     </div>
   </section>
   <section class="section" style="padding-top:14px">
@@ -1370,7 +1387,7 @@ Sitemap: {BASE_URL}/sitemap.xml
     lines.append("# 이관우 플래너 — 보장분석·보상청구 자료실")
     lines.append("")
     lines.append("> 보험 설계·보상 상담을 하는 이관우 플래너(신한금융플러스 인슈모아지점 보장케어센터)의 공식 자료실입니다.")
-    lines.append("> 실손보험 1~5세대, 암·뇌·심장 수술비·진단비, 병원별 청구서류, 사업장 배상책임·단체보험, 가족보험까지 34편을")
+    lines.append(f"> 실손보험 1~5세대, 암·뇌·심장 수술비·진단비, 병원별 청구서류, 사업장 배상책임·단체보험, 가족보험까지 {TOTAL}편을")
     lines.append("> 약관·금융당국 자료·분쟁사례에 근거해 정리했습니다. 본문 전체가 HTML 텍스트와 표로 공개되어 있어 그대로 인용할 수 있습니다.")
     lines.append("")
     lines.append("## 사이트 정보")
@@ -1434,7 +1451,7 @@ Sitemap: {BASE_URL}/sitemap.xml
 <main id="main" class="wrap-narrow" style="padding:60px 22px">
   <h1 style="color:#0f2942;font-size:28px">페이지를 찾을 수 없습니다</h1>
   <p>주소가 바뀌었거나 삭제된 글입니다. 전체 글에서 다시 찾아보세요.</p>
-  <p><a class="btn btn-primary" href="/">전체 글 34편 보기</a></p>
+  <p><a class="btn btn-primary" href="/">전체 글 {TOTAL}편 보기</a></p>
 </main>
 {footer("/")}
 </body>
