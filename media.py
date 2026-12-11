@@ -579,6 +579,8 @@ POST_MEDIA = {
         ],
     },
     39: {
+        "video": {"id": "zx_WPD2FkJg", "published": "2026-12-11",
+                  "title": "실손 거절됐다면? 유병자 실손 vs 부담보, 30%·5년 조건 먼저"},
         "images": [
             {"src": D_IMG + "thumb_39.jpg", "file": "39-simplified-indemnity-hero", "hero": True,
              "alt": "검진 후 일반 실손 가입이 막혔을 때 유병자 실손과 부담보를 비교한 표지",
