@@ -12,6 +12,10 @@
 - 익명 카카오톡: https://open.kakao.com/o/gyvDgeYi
 - 보장분석 신청서: https://docs.google.com/forms/d/e/1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform
 
+## 무료 셀프 진단
+- [내 보험료 누수 1분 셀프 진단](https://bbabing.github.io/check.html): 실손 세대·갱신형 비중·진단비 중복과 공백·검진 이력·수술·입원 특약 5문항으로 점검 포인트를 보여주는 무료 도구. 개인정보 입력 없음, 가입 권유 없음.
+- [무료 점검표 신청 (구글 폼)](https://docs.google.com/forms/d/e/1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform) · [익명 카카오톡](https://open.kakao.com/o/gyvDgeYi)
+
 ## 전문 분야
 - 보험 보장분석·리모델링: 중복·과납 점검, 갱신형·비갱신형, 만기 구조
 - 실손보험: 1~5세대 구조, 세대 전환과 선택형 할인, 도수치료·체외충격파·비급여 청구, 실손24

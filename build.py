@@ -35,6 +35,7 @@ BUILD_DATE = "2026-12-11"
 KAKAO = "https://open.kakao.com/o/gyvDgeYi"
 FORM = ("https://docs.google.com/forms/d/e/"
         "1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform")
+CHECK = BASE_URL + "/check.html"
 YOUTUBE = "https://www.youtube.com/@bbabing"
 BLOG = "https://blog.naver.com/bbabing"
 INSTA = "https://www.instagram.com/bbabing/"
@@ -471,7 +472,7 @@ def header(rel, active=""):
     <nav class="header-nav" aria-label="주요 메뉴">
       <a class="nav-blog" href="{rel}index.html#library"{cls("library")}>전체 글</a>
       <a href="{rel}topics/7-consult.html"{cls("consult")}>상담 안내</a>
-      <a class="nav-cta" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 체크</a>
+      <a class="nav-cta" href="{rel}check.html">1분 누수 진단</a>
     </nav>
   </div>
 </header>"""
@@ -499,6 +500,7 @@ def footer(rel):
       <div>
         <strong>채널 · 상담</strong>
         <ul>
+          <li><a href="{rel}check.html">내 보험 누수 1분 셀프 진단</a></li>
           <li><a href="{KAKAO}" target="_blank" rel="noopener">익명 카카오톡 1분 무료 체크</a></li>
           <li><a href="{FORM}" target="_blank" rel="noopener">1분 무료 보장분석 신청서</a></li>
           <li><a href="{BLOG}" target="_blank" rel="noopener">네이버 블로그</a></li>
@@ -572,28 +574,42 @@ def prepare_post_assets():
 
 
 def cta_block(rel="", title=None):
-    t = title or "내 보험, 지금 제대로 덮여 있는지 5분이면 확인됩니다"
-    return f"""<aside class="cta-block" aria-label="무료 보장분석 안내">
-  <p class="kicker">부담 없는 1분 체크</p>
+    t = title or "내 보험 누수 1분 셀프 진단하고 무료 점검표 받기"
+    return f"""<aside class="cta-block" aria-label="내 보험 누수 1분 셀프 진단 안내">
+  <p class="kicker">무료 · 가입 권유 없음 · 1분 진단</p>
   <h2>{esc(t)}</h2>
-  <p>가입·영업 권유 없이, 지금 가지고 계신 증권 기준으로 새는 돈과 비어 있는 보장만 짚어 드립니다.
-  증권 사진 1장이나 궁금한 점 한 줄이면 충분합니다. 상담은 무료입니다.</p>
+  <p>실손 세대, 갱신형 비중, 진단비 중복·공백, 검진 이력, 수술·입원 특약 — 5문항만 고르면 지금 확인할 점검 포인트가 바로 나옵니다.
+  원하시면 증권 사진 1장으로 새는 돈과 비어 있는 보장을 정리한 점검표를 받아보세요. 상담은 무료입니다.</p>
   <div class="cta-actions">
-    <a class="btn btn-primary" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 무료 체크</a>
-    <a class="btn btn-ghost" href="{FORM}" target="_blank" rel="noopener">1분 무료 보장분석 신청서</a>
+    <a class="btn btn-primary" href="{rel}check.html">1분 셀프 진단 시작</a>
+    <a class="btn btn-ghost" href="{FORM}" target="_blank" rel="noopener">무료 점검표 받기 (1분 폼)</a>
+    <a class="btn btn-ghost" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡으로 바로 물어보기</a>
   </div>
   <p class="cta-note">보내주신 정보는 상담 목적으로만 사용하고, 제3자에게 제공하지 않습니다.</p>
 </aside>"""
 
 
-def cta_inline():
+def cta_inline(rel="../"):
     return f"""<div class="cta-inline">
-  <p><strong>이 글의 내용이 내 증권과 맞는지 궁금하시면</strong> 익명 카톡으로 증권 사진 1장만 보내주세요.</p>
+  <p><strong>내 증권은 어디가 새고 있을까요?</strong> 5문항만 고르면 점검 포인트가 바로 나옵니다. 개인정보 입력은 없습니다.</p>
   <div class="cta-inline-actions">
-    <a class="btn btn-primary btn-sm" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 체크</a>
-    <a class="btn btn-ghost btn-sm" href="{FORM}" target="_blank" rel="noopener">보장분석 신청서</a>
+    <a class="btn btn-primary btn-sm" href="{rel}check.html">내 보험 누수 1분 셀프 진단</a>
+    <a class="btn btn-ghost btn-sm" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 체크</a>
   </div>
 </div>"""
+
+
+def cta_mid(rel="../"):
+    return f"""<aside class="cta-mid" aria-label="내 보험 누수 1분 셀프 진단">
+  <p class="kicker">여기까지 읽고 내 증권이 궁금해졌다면</p>
+  <h2>내 보험 누수 1분 셀프 진단</h2>
+  <p>실손 세대·갱신형 비중·진단비 공백·검진 이력·수술 특약까지 5문항. 고르는 즉시 지금 확인할 점검 포인트가 나오고,
+  그 아래에서 증권 사진 1장으로 무료 점검표를 받을 수 있습니다. 가입 권유는 하지 않습니다.</p>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="{rel}check.html">1분 셀프 진단 바로 하기</a>
+    <a class="btn btn-ghost" href="{FORM}" target="_blank" rel="noopener">무료 점검표 받기 (1분 폼)</a>
+  </div>
+</aside>"""
 
 
 def author_box(rel):
@@ -926,6 +942,7 @@ def build_post(p):
                     f'<span>{q["title"]}</span></a></li>' for q in rel_posts)
                 body_html.append(
                     f'<aside class="related-inline"><h2>이 글과 함께 읽으면 좋은 글</h2><ul>{items}</ul></aside>')
+            body_html.append(cta_mid(rel))
 
     if p["faq"] and not faq_rendered:
         parts = ['<section class="faq">', "<h2>상담에서 자주 받는 질문</h2>"]
@@ -1162,8 +1179,8 @@ def build_index():
           <li>통이미지 없이 본문 전체를 텍스트로 올려, 검색과 AI가 그대로 읽고 인용할 수 있습니다.</li>
         </ul>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#library">전체 글 {TOTAL}편 보기</a>
-          <a class="btn btn-ghost" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡 1분 무료 체크</a>
+          <a class="btn btn-primary" href="check.html">내 보험 누수 1분 셀프 진단</a>
+          <a class="btn btn-ghost" href="#library">전체 글 {TOTAL}편 보기</a>
         </div>
       </div>
       <aside class="portrait-card">
@@ -1173,6 +1190,32 @@ def build_index():
           <span>보험 설계·보상 상담<br>{esc(ORG)}</span>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <section class="diag-teaser" id="selfcheck">
+    <div class="wrap">
+      <div class="diag-teaser-card">
+        <div class="diag-teaser-main">
+          <p class="eyebrow">무료 · 5문항 · 약 1분 · 개인정보 입력 없음</p>
+          <h2>내 보험료 누수 1분 셀프 진단</h2>
+          <p>실손 세대, 갱신형 비중, 진단비 중복·공백, 검진 이력, 수술·입원 특약 — 5개만 골라 보세요.
+          고르는 즉시 <strong>내 상황에서 확인해야 할 점검 포인트</strong>가 나오고, 그 아래에서
+          증권 사진 1장으로 <strong>무료 점검표</strong>를 받을 수 있습니다.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="check.html">1분 셀프 진단 시작</a>
+            <a class="btn btn-ghost" href="{FORM}" target="_blank" rel="noopener">무료 점검표 바로 받기</a>
+          </div>
+          <p class="diag-hero-note">가입·영업 권유 없음 · 결과는 브라우저 안에서만 계산됩니다</p>
+        </div>
+        <ul class="teaser-points">
+          <li><span>01</span>실손 세대 — 1·2세대인지, 5세대 전환·선택형 할인을 볼 시점인지</li>
+          <li><span>02</span>갱신형 비중 — 지금 보험료가 만기까지 유지되는지</li>
+          <li><span>03</span>진단비 — 겹쳐 있는 곳과 비어 있는 곳</li>
+          <li><span>04</span>검진 이력 — 재검·유소견과 고지의무</li>
+          <li><span>05</span>수술·입원 특약 — 큰 수술에서 금액을 만드는 담보</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -1226,6 +1269,32 @@ def build_index():
         {''.join(cards)}
       </div>
       <p class="empty-state" id="empty">검색 결과가 없습니다. 다른 단어로 찾아보시거나, 익명 카톡으로 직접 물어보셔도 됩니다.</p>
+    </div>
+  </section>
+
+  <section class="section" id="compare-teaser">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">표준 리모델링 비교 예시</p>
+        <h2>실제 점검 받으면 이렇게 달라집니다</h2>
+        <p>상담에서 가장 자주 만나는 구조를 옮긴 <strong>가상의 예시</strong>입니다. 특정 상품을 권하는 자료가 아닙니다.</p>
+      </div>
+      <div class="table-scroll compare-table compact">
+        <table>
+          <caption>점검 전(가정)과 점검 후 예시 — 월 보험료는 40대 후반·증권 3건·월 32만 원 가정에서 계산한 값입니다.</caption>
+          <thead><tr><th scope="col">항목</th><th scope="col">점검 전 (가정)</th><th scope="col">점검 후 (예시)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">월 보험료</th><td>32만 원</td><td>약 24만 원</td></tr>
+            <tr><th scope="row">실손 중복</th><td>2건 (1·2세대)</td><td>1건 유지</td></tr>
+            <tr><th scope="row">뇌·심장 진단비</th><td>없음 (공백)</td><td>1,000만 원 보강</td></tr>
+            <tr><th scope="row">갱신형 특약</th><td>7개</td><td>3개</td></tr>
+            <tr><th scope="row">갱신 시 인상 위험</th><td>큼</td><td>낮음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="legal-note"><strong>꼭 확인해 주세요.</strong> 실제 인물이 아닌 설명용 예시이며, 보험료 절감·보장 추가를 보장하지 않습니다.
+      실제 결과는 가입 시기·나이·병력·약관·인수 심사에 따라 달라지고, 해지·감액 시 받을 수 있었던 보장이나 해지환급금이 줄어들 수 있습니다.</p>
+      <div class="compare-cta"><a class="btn btn-ghost" href="check.html#compare">비교 예시와 가정 조건 전체 보기</a> <a class="btn btn-primary" href="check.html">내 보험은 어떤지 1분 진단하기</a></div>
     </div>
   </section>
 
@@ -1344,10 +1413,313 @@ def build_categories():
             f.write(doc)
 
 
+# ---------------------------------------------------------------- self-diagnosis page
+
+DIAG_Q = [
+    dict(n=1, key="silson", short="실손 세대",
+         q="실손보험은 몇 세대인가요?",
+         help="증권 첫 장의 '최초 가입일'로 갈립니다. 모르셔도 괜찮습니다.",
+         opts=[
+             ("1·2세대 (2017년 3월 이전 가입)", "leak",
+              "1·2세대는 재가입 조항에 따라 다릅니다. 2013년 3월 이전 가입 계약은 5세대 계약전환(예시 3년 50% 할인)과 "
+              "선택형 할인(고른 항목을 빼고 약 30~40% 할인)의 대상이 될 수 있고, 어느 쪽이 유리한지는 할인율이 아니라 지난 1년 청구 내역으로 갈립니다. "
+              "한 번 고르면 되돌리기 어려운 결정이라 고지서 앞에서 바로 정하지 않는 게 좋습니다."),
+             ("3세대 (2017년 4월~2021년 6월 가입)", "check",
+              "3세대는 같은 세대라도 가입 시기와 특약 구성에 따라 비급여 보장 범위가 다릅니다. "
+              "도수치료·비급여 주사가 내 특약에 붙어 있는지, 한도가 얼마인지 먼저 확인해 두면 청구할 때 헛걸음이 줄어듭니다."),
+             ("4세대 (2021년 7월 이후 가입)", "check",
+              "4세대는 직전 1년 비급여 보험금이 100만 원을 넘으면 다음 갱신 때 보험료가 할증됩니다. "
+              "기준은 청구일이 아니라 지급일이고, 갱신일 3개월 전에 정리해야 하는 항목이 있어 연말에 확인이 필요합니다."),
+             ("5세대 (2024년 11월 이후 가입)", "ok",
+              "5세대는 비급여를 중증·비중증으로 나눠 한도와 자기부담이 다릅니다. "
+              "통원 도수치료처럼 관리급여로 바뀐 항목은 돌려받는 몫이 거의 없으니, 비급여 지출이 많다면 다른 세대와 비교해 볼 여지가 있습니다."),
+             ("잘 모르겠다", "check",
+              "증권 첫 장의 '최초 가입일' 하나로 세대가 갈립니다. 세대를 모르면 점검 방향 자체가 달라지니, "
+              "증권 사진 한 장으로 먼저 확인하는 것이 순서입니다."),
+         ]),
+    dict(n=2, key="renew", short="갱신형 비중",
+         q="지금 보험에서 갱신형 특약이 차지하는 비중은?",
+         help="증권에 '갱신형' 표시와 갱신 주기(10년·20년)가 적혀 있습니다.",
+         opts=[
+             ("갱신형이 많다", "leak",
+              "갱신형은 10·20년마다 보험료를 다시 계산합니다. 지금 내는 금액이 만기까지 유지된다고 보고 설계했다면, "
+              "갱신 시점의 인상 폭을 미리 계산해 두어야 나중에 줄일 곳을 찾게 됩니다."),
+             ("비갱신 위주다", "ok",
+              "비갱신은 보험료가 고정된 대신 처음 금액이 높습니다. 잘 잡아둔 비갱신 담보는 유지하고, "
+              "갱신형으로 남은 담보만 정리하는 순서가 일반적입니다."),
+             ("반반 섞여 있다", "check",
+              "갱신형과 비갱신이 섞여 있다면 담보별로 남길 것과 줄일 것을 나눠야 합니다. "
+              "같은 보장이라도 갱신 주기와 만기가 다르면 총납입액이 크게 벌어집니다."),
+             ("모르겠다", "check",
+              "증권에서 '갱신형' 표시와 갱신 주기를 찾아 표시해 보세요. 이 표시가 있는 특약이 보험료 인상의 주된 원인입니다."),
+         ]),
+    dict(n=3, key="diagnosis", short="진단비",
+         q="암·뇌·심장 진단비는 어떻게 되어 있나요?",
+         help="'진단비'가 붙은 특약을 모두 세어 보시면 됩니다.",
+         opts=[
+             ("여러 보험에 겹쳐 있다", "check",
+              "진단비는 정액 담보라 겹쳐 있어도 각각 지급됩니다. 다만 같은 사유에 몰려 있고 뇌·심장처럼 다른 담보가 비어 있는 경우가 많아, "
+              "총액보다 '빈 곳'을 먼저 봅니다."),
+             ("한 보험에만 있다", "check",
+              "가입 시기와 금액을 함께 봐야 합니다. 오래전 가입한 진단비는 금액만이 아니라 지급 사유(일반암·유사암·제자리암)를 확인해야 "
+              "실제 치료에서 쓰이는지 판단할 수 있습니다."),
+             ("아예 없다", "leak",
+              "암·뇌·심장 진단비가 없다면 수술·입원 때 실손 외에 받을 정액 담보가 없는 상태입니다. "
+              "나이와 병력에 따라 지금 가입할 수 있는 범위가 달라지니, 가입 가능 여부부터 확인하는 것이 순서입니다."),
+             ("모르겠다", "check",
+              "'진단비'가 들어간 특약을 모두 찾아 이름·가입금액·지급 사유 세 칸을 적어보세요. 5분이면 정리됩니다."),
+         ]),
+    dict(n=4, key="checkup", short="검진 이력",
+         q="최근 건강검진에서 재검·유소견이 있었나요?",
+         help="가입 전 고지의무와 이어지는 항목입니다.",
+         opts=[
+             ("재검·유소견이 있었다", "leak",
+              "재검·유소견은 가입 전 고지의무와 연결됩니다. 3개월·1년·5년 기준과 질문표 문구에 따라 가입 가능한 상품이 달라지므로, "
+              "결과지를 먼저 정리해 두면 상담이 짧아집니다. 결과가 아직 정리 전이라면 결과가 나온 뒤 판단하는 편이 안전합니다."),
+             ("없다", "ok",
+              "지금은 고지에서 걸리는 항목이 없어도, 검진에서 새로 진단이 붙으면 그때부터 고지 대상이 됩니다. "
+              "필요한 보장은 검진 결과가 나온 뒤에 판단해도 늦지 않습니다."),
+             ("최근 검진을 안 받았다", "check",
+              "고지의무는 검진 여부가 아니라 '알고 있던 사실'을 기준으로 합니다. 병원에서 들은 진단이나 재검 권유가 있었다면 그것부터 정리해 두세요."),
+         ]),
+    dict(n=5, key="surgery", short="수술·입원 특약",
+         q="수술·입원 관련 특약은 무엇이 있나요?",
+         help="'수술'이 들어간 특약의 이름과 가입금액을 보시면 됩니다.",
+         opts=[
+             ("질병수술비만 있다", "leak",
+              "질병수술비는 폭이 넓은 대신 금액이 작습니다. 같은 수술에서 금액을 만드는 것은 1~5종 종수술비·N대 수술비라, "
+              "이 담보가 비어 있으면 큰 수술에서 차이가 납니다."),
+             ("종수술비·N대 수술비가 있다", "ok",
+              "종수술비는 분류표에서 내 수술이 몇 종인지가 금액을 가릅니다. 인공관절·부분치환처럼 특약마다 제외 조건이 있으니 "
+              "이름과 지급 조건을 함께 봐야 합니다."),
+             ("입원일당만 있다", "leak",
+              "입원일당은 입원한 날 수만큼 나오는 담보입니다. 수술 자체에 대한 정액 담보는 없어서 실손·입원일당·수술비는 서로를 대신하지 못합니다."),
+             ("모르겠다", "check",
+              "증권에서 '수술'이 들어간 특약을 모두 찾아 이름·가입금액·지급 사유(질병/상해)를 적어보세요. 이 세 줄이 청구 금액을 가릅니다."),
+         ]),
+]
+
+CHECK_FAQ = [
+    ("진단 결과만으로 보험료가 줄어드나요?",
+     "아니요. 진단은 '어디를 봐야 하는지' 알려주는 점검 포인트입니다. 실제로 줄일 수 있는 항목과 금액은 증권·약관·해지 불이익을 확인해야 정해집니다. "
+     "줄일 곳이 없는 경우도 많습니다."),
+    ("점검을 받으면 보험을 새로 가입해야 하나요?",
+     "아닙니다. 지금 가지고 계신 증권을 기준으로 좋은 점과 아쉬운 점만 짚어 드립니다. 보장이 충분하면 충분하다고 말씀드리고, "
+     "해지보다 조정이 나은 경우에는 조정 쪽을 안내합니다."),
+    ("증권이 여러 개인데 다 보내야 하나요?",
+     "본인 명의 증권 전체가 좋습니다. 보험사 앱의 '내 보험' 목록을 캡처해 보내주셔도 됩니다. 3~4장이면 충분합니다."),
+    ("진단만 해도 개인정보를 입력해야 하나요?",
+     "아니요. 5문항은 브라우저 안에서만 계산되고 어디에도 저장·전송되지 않습니다. 연락처는 점검표를 신청하실 때만 받습니다."),
+    ("상담 비용과 개인정보 처리는 어떻게 되나요?",
+     "상담 비용은 없습니다. 이름·연락처·증권 정보는 상담 목적으로만 사용하고 제3자에게 제공하지 않으며, 상담이 끝나면 1년 뒤 폐기합니다. "
+     "원하시면 언제든 삭제를 요청하실 수 있습니다."),
+]
+
+
+def diag_html():
+    """5문항 진단 폼 — JS 없이도 문항별 점검 포인트가 DOM에 존재한다."""
+    out = []
+    for q in DIAG_Q:
+        n = q["n"]
+        opts = []
+        pts = []
+        for i, (label, sig, point) in enumerate(q["opts"]):
+            oid = f"q{n}_{i}"
+            opts.append(
+                f'<label class="diag-opt" for="{oid}">'
+                f'<input type="radio" name="q{n}" id="{oid}" value="{i}" '
+                f'data-q="{n}" data-label="{esc(label)}" data-signal="{sig}">'
+                f'<span>{esc(label)}</span></label>')
+            pts.append(
+                f'<div class="diag-point" data-q="{n}" data-idx="{i}" data-signal="{sig}">'
+                f'<p class="diag-point-label">{esc(label)}</p>'
+                f'<p>{esc(point)}</p></div>')
+        out.append(f"""<fieldset class="diag-q" data-q="{n}" data-title="{esc(q['short'])}">
+  <legend><span class="qn">{n:02d}</span>{esc(q['q'])}</legend>
+  <p class="q-help">{esc(q['help'])}</p>
+  <div class="diag-opts">
+    {''.join(opts)}
+  </div>
+  <div class="diag-points">
+    {''.join(pts)}
+  </div>
+</fieldset>""")
+    return "\n".join(out)
+
+
+def build_check():
+    faq = CHECK_FAQ
+    page = {
+        "@context": "https://schema.org", "@type": "WebApplication",
+        "name": "내 보험료 누수 1분 셀프 진단",
+        "url": CHECK,
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "모든 웹 브라우저",
+        "inLanguage": "ko-KR",
+        "isAccessibleForFree": True,
+        "description": "실손 세대·갱신형 비중·진단비 중복과 공백·검진 이력·수술 특약 5문항으로 지금 확인할 보험 점검 포인트를 알려주는 무료 셀프 진단입니다.",
+        "provider": {"@type": "Person", "name": "이관우", "alternateName": "이관우 플래너",
+                     "jobTitle": "보험 설계·보상 상담", "url": BASE_URL + "/"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+    }
+    crumbs = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": BASE_URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": "내 보험료 누수 1분 셀프 진단", "item": CHECK},
+        ],
+    }
+    faq_json = {
+        "@context": "https://schema.org", "@type": "FAQPage",
+        "mainEntity": [{"@type": "Question", "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq],
+    }
+    extra_json = "\n".join(json_script(o) for o in (page, crumbs, faq_json))
+    q_summary = " · ".join(q["q"].replace("?", "") for q in DIAG_Q)
+
+    doc = head("내 보험료 누수 1분 셀프 진단 | 이관우 플래너 보장분석",
+               "실손 세대, 갱신형 비중, 진단비 중복·공백, 검진 이력, 수술·입원 특약 5문항으로 내 보험에서 새는 돈과 비어 있는 보장을 1분 만에 확인하세요. 무료·가입 권유 없음.",
+               "", CHECK, extra_json,
+               keywords="보험료 누수, 보험 점검, 셀프 진단, 보장분석, 갱신형 특약, 실손 세대, 진단비 중복, 무료 점검표, 이관우 플래너",
+               extra_head='<noscript><style>.diag-point{display:block}</style></noscript>')
+
+    faq_html = "".join(
+        f'<details><summary>{esc(q)}</summary><div class="answer"><p>{esc(a)}</p></div></details>'
+        for q, a in faq)
+
+    doc += f"""
+<body class="page-check">
+{header("", "check")}
+<main id="main">
+  <section class="diag-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="현재 위치"><ol>
+        <li><a href="index.html">홈</a></li>
+        <li aria-current="page">내 보험료 누수 1분 셀프 진단</li>
+      </ol></nav>
+      <p class="eyebrow">무료 · 5문항 · 약 1분 · 개인정보 입력 없음</p>
+      <h1>내 보험료, 어디서 새고 있을까요?</h1>
+      <p class="diag-lead">증권을 꺼내지 않아도 됩니다. 아래 5개만 골라 주세요.
+      고르는 즉시 <strong>내 상황에서 확인해야 할 점검 포인트</strong>가 나오고, 그 아래에서
+      <strong>내 증권 기준 무료 점검표</strong>를 신청할 수 있습니다.</p>
+      <ul class="diag-chips" aria-label="진단 항목">
+        <li>실손 세대</li><li>갱신형 비중</li><li>진단비 중복·공백</li><li>검진 이력</li><li>수술·입원 특약</li>
+      </ul>
+      <p class="diag-hero-note">가입·영업 권유 없음 · 결과는 브라우저 안에서만 계산되고 저장되지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="section" id="diagnose">
+    <div class="wrap-narrow">
+      <div id="diag-form" class="diag-form">
+        {diag_html()}
+
+        <section class="diag-summary" id="diag-summary" aria-live="polite">
+          <div class="diag-count-row">
+            <div><span class="b" id="diag-done">0</span><span class="s">/ 5 응답</span></div>
+            <div><span class="b leak" id="diag-leak">0</span><span class="s">누수 신호</span></div>
+            <div><span class="b chk" id="diag-check">0</span><span class="s">확인 필요</span></div>
+          </div>
+          <h2 id="diag-result-title">점검 포인트가 여기에 모입니다</h2>
+          <ul class="diag-result-list" id="diag-result-list"></ul>
+          <p class="diag-result-empty" id="diag-result-empty">문항을 하나 골라 보세요. 고른 항목의 점검 포인트가 바로 표시됩니다.</p>
+          <div class="diag-cta">
+            <p class="kicker">다음 단계 — 내 증권으로 확인</p>
+            <h3>내 증권 기준 무료 점검표 받기</h3>
+            <p>위 5문항은 방향만 알려 줍니다. 실제로 새는 돈과 빈 보장은 증권과 약관을 봐야 확정됩니다.
+            증권 사진 1장이면 새는 돈·빈 보장·청구 가능 항목을 정리한 점검표를 받아보실 수 있습니다. 상담은 무료입니다.</p>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="{FORM}" target="_blank" rel="noopener">내 증권 기준 무료 점검표 받기 (1분 폼)</a>
+              <a class="btn btn-ghost" href="{KAKAO}" target="_blank" rel="noopener">익명 카톡으로 바로 물어보기</a>
+            </div>
+            <p class="cta-note">이름·연락처·증권 정보는 상담 목적으로만 사용하고 제3자에게 제공하지 않습니다.</p>
+          </div>
+          <p class="diag-disclaimer">진단 결과는 일반적인 점검 포인트입니다. 보장 여부와 지급 금액, 보험료는 가입한 상품의 약관과 인수 심사 결과에 따르며, 이 진단만으로 보험료가 줄어든다고 단정하지 않습니다.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">표준 리모델링 비교 예시</p>
+        <h2>실제 점검 받으면 이렇게 달라집니다</h2>
+        <p>상담에서 가장 자주 만나는 구조를 그대로 옮긴 <strong>가상의 예시</strong>입니다. 특정 상품을 권하는 자료가 아니고, 아래 금액은 가정에 따라 계산한 값입니다.</p>
+      </div>
+      <div class="assume-box">
+        <strong>이 예시의 가정 조건</strong>
+        <ul>
+          <li>40대 후반 직장인, 배우자와 자녀 2명</li>
+          <li>2010년 전후 가입한 증권 3건 (본인 2건·가족 1건)</li>
+          <li>월 보험료 합계 32만 원 · 갱신형 특약 7개 · 비갱신 3개</li>
+          <li>실손 2건 중복(1·2세대) · 암 진단비 1,000만 원 · 뇌·심장 진단비 없음</li>
+          <li>최근 3년 청구 이력 없음</li>
+        </ul>
+        <p>실제 인물이 아니라 설명을 위한 가정입니다. 같은 조건이라도 가입 시기·나이·병력·약관에 따라 결과는 달라집니다.</p>
+      </div>
+      <div class="table-scroll compare-table">
+        <table>
+          <caption>점검 전(가정)과 점검 후 예시 — 금액은 위 가정에 따른 계산값입니다.</caption>
+          <thead><tr><th scope="col">항목</th><th scope="col">점검 전 (가정)</th><th scope="col">점검 후 (예시)</th><th scope="col">무엇을 확인했나</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">월 보험료</th><td>32만 원</td><td>약 24만 원</td><td>중복 실손 1건과 쓰지 않는 갱신형 특약을 정리(유지 담보·해지 불이익 확인 후)</td></tr>
+            <tr><th scope="row">실손 중복</th><td>2건 (1·2세대)</td><td>1건 유지</td><td>지난 1년 청구 내역으로 유지·선택형 할인·5세대 전환을 비교</td></tr>
+            <tr><th scope="row">뇌·심장 진단비</th><td>없음 (공백)</td><td>1,000만 원 보강</td><td>비갱신으로 설계해 갱신 부담 없이 고정</td></tr>
+            <tr><th scope="row">갱신형 특약</th><td>7개</td><td>3개</td><td>갱신 주기·만기를 확인해 남길 담보만 유지</td></tr>
+            <tr><th scope="row">갱신 시 인상 위험</th><td>큼</td><td>낮음</td><td>갱신형 비중을 줄인 결과 — 인상 폭은 상품·나이에 따라 다름</td></tr>
+            <tr><th scope="row">청구 누락 점검</th><td>1회성</td><td>연 1회 정기 점검</td><td>갱신일·만기·청구 이력을 캘린더로 관리</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="legal-note"><strong>꼭 확인해 주세요.</strong> 위 표는 일반적인 중복·갱신형 정리 예시이며, 특정 상품의 가입을 권유하거나 보험료 절감·보장 추가를 보장하지 않습니다.
+      실제 보험료와 보장은 가입 시기·나이·병력·약관·인수 심사에 따라 달라지고, 해지·감액 시 이미 받은 보장이나 해지환급금이 줄어들 수 있습니다.
+      점검에서 보험료가 줄지 않는 경우도 많습니다. 정리 전에 반드시 유지 담보와 해지 불이익을 확인하세요.</p>
+      <div class="compare-cta"><a class="btn btn-primary" href="#diagnose">내 보험은 어떤지 1분 진단하기</a></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>점검은 이렇게 진행됩니다</h2><p>진단을 마친 뒤 실제 점검으로 넘어가면 이 순서로 진행합니다.</p></div>
+      <ol class="step-list">
+        <li><span class="n">1</span><strong>증권 사진 1장</strong><span>보험사 앱의 '내 보험' 목록 캡처나 증권 첫 장이면 시작할 수 있습니다. 3~4장이면 충분합니다.</span></li>
+        <li><span class="n">2</span><strong>20~30분 확인</strong><span>통화·카카오톡·문자 중 편한 방법으로 진행합니다. 새는 돈, 비어 있는 보장, 청구 가능한 항목을 함께 봅니다.</span></li>
+        <li><span class="n">3</span><strong>점검표 정리</strong><span>좋은 점·아쉬운 점·조정할 부분을 한 장으로 정리해 드립니다. 그 자리에서 가입을 결정하지 않아도 됩니다.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="wrap-narrow">
+      <div class="section-head"><h2>진단 전에 자주 묻는 질문</h2></div>
+      <div class="faq">{faq_html}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">{cta_block("")}</div>
+  </section>
+</main>
+<div class="diag-sticky" id="diag-sticky">
+  <a class="btn btn-primary btn-sm" href="{FORM}" target="_blank" rel="noopener">무료 점검표 받기</a>
+  <a class="btn btn-ghost btn-sm" href="#diagnose">진단 이어하기</a>
+</div>
+{footer("")}
+<script src="assets/diagnosis.js" defer></script>
+</body>
+</html>
+"""
+    with open(os.path.join(ROOT, "check.html"), "w", encoding="utf-8") as f:
+        f.write(doc)
+    return q_summary
+
+
 # ---------------------------------------------------------------- meta files
 
 def build_meta():
     urls = [(BASE_URL + "/", "1.0")]
+    urls += [(CHECK, "0.9")]
     urls += [(f"{BASE_URL}/topics/{c['slug']}.html", "0.8") for c in CATS.values()]
     urls += [(p["url"], "0.7") for p in sorted(INDEX.values(), key=lambda x: x["num"])]
     items = "\n".join(
@@ -1403,6 +1775,10 @@ Sitemap: {BASE_URL}/sitemap.xml
     lines.append("- 상담: 무료 보장분석 (가입 권유 없음)")
     lines.append(f"- 익명 카카오톡: {KAKAO}")
     lines.append(f"- 보장분석 신청서: {FORM}")
+    lines.append("")
+    lines.append("## 무료 셀프 진단")
+    lines.append(f"- [내 보험료 누수 1분 셀프 진단]({CHECK}): 실손 세대·갱신형 비중·진단비 중복과 공백·검진 이력·수술·입원 특약 5문항으로 점검 포인트를 보여주는 무료 도구. 개인정보 입력 없음, 가입 권유 없음.")
+    lines.append(f"- [무료 점검표 신청 (구글 폼)]({FORM}) · [익명 카카오톡]({KAKAO})")
     lines.append("")
     lines.append("## 전문 분야")
     lines.append("- 보험 보장분석·리모델링: 중복·과납 점검, 갱신형·비갱신형, 만기 구조")
@@ -1478,6 +1854,7 @@ def main():
         build_post(p)
     build_index()
     build_categories()
+    build_check()
     build_meta()
     print("built", len(P), "posts")
 
