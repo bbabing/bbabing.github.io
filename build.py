@@ -31,7 +31,7 @@ BASE_URL = "https://bbabing.github.io"
 SITE_NAME = "이관우 플래너 보장분석·보상청구 자료실"
 BRAND = "이관우 플래너"
 ORG = "신한금융플러스 인슈모아지점 보장케어센터"
-BUILD_DATE = "2026-12-10"
+BUILD_DATE = "2026-12-11"
 KAKAO = "https://open.kakao.com/o/gyvDgeYi"
 FORM = ("https://docs.google.com/forms/d/e/"
         "1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform")
@@ -193,6 +193,9 @@ P = [
     dict(num=40, src="40_겨울동파누수_일배책_급배수특약_4가지기준.md", slug="winter-freeze-pipe-leak", cat=6,
          desc="겨울철 동파 누수에서 일배책과 급배수시설누출손해 특약이 각각 무엇을 보상하는지 정리했습니다. 임차인·임대인 관리 의무, 2020년 4월 약관, 90일 면책과 견적서 네 칸 나누기까지입니다.",
          rel=[7, 15, 2]),
+    dict(num=41, src="41_무릎인공관절_부분치환_양측_줄기세포_4가지기준.md", slug="knee-replacement-surgery-benefit", cat=4,
+         desc="무릎 인공관절·부분치환·양쪽 동시수술·줄기세포 주사에서 수술비가 0원이 되는 지점을 정리했습니다. 1~5종 표의 종수술비, 인공관절 특약의 부분치환 제외, 동시수술 1회 조항, 고시 등급과 고지의무까지입니다.",
+         rel=[18, 3, 16]),
 ]
 
 TOTAL = len(P)
