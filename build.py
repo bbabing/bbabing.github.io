@@ -1640,6 +1640,21 @@ def build_check():
     </div>
   </section>
 
+  <section class="section" id="why-now">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">왜 지금인가</p>
+        <h2>점검을 미루면 선택지가 줄어드는 세 가지 시점</h2>
+        <p>보험은 가입할 때보다 <strong>갱신·청구 시점</strong>에 손해가 갈립니다. 아래 세 시점이 내 증권에 해당되는지부터 보세요.</p>
+      </div>
+      <ol class="step-list why-list">
+        <li><span class="n">01</span><strong>갱신 고지서가 오는 시기</strong><span>갱신형은 10·20년마다 보험료를 다시 계산합니다. 갱신일이 지나면 인상된 보험료로 시작하고, 같은 보장을 새로 담을 때의 보험료는 나이가 들수록 높아집니다.</span></li>
+        <li><span class="n">02</span><strong>4세대 비급여 할증은 '지급일' 기준</strong><span>직전 1년 비급여 보험금이 100만 원을 넘으면 다음 갱신 때 보험료가 할증됩니다. 청구일이 아니라 지급일 기준이고, 갱신일 3개월 전에 정리해야 하는 항목이 있습니다.</span></li>
+        <li><span class="n">03</span><strong>건강검진 결과와 고지의무</strong><span>재검·유소견은 가입 전 고지의무와 연결됩니다. 검진 결과가 나온 뒤에 판단해도 늦지 않지만, 이미 알고 있는 병력과 복용약은 미리 정리해 두면 상담이 짧아집니다.</span></li>
+      </ol>
+    </div>
+  </section>
+
   <section class="section" id="compare" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
     <div class="wrap">
       <div class="section-head">
