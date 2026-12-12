@@ -31,7 +31,7 @@ BASE_URL = "https://bbabing.github.io"
 SITE_NAME = "이관우 플래너 보장분석·보상청구 자료실"
 BRAND = "이관우 플래너"
 ORG = "신한금융플러스 인슈모아지점 보장케어센터"
-BUILD_DATE = "2026-12-11"
+BUILD_DATE = "2026-12-12"
 KAKAO = "https://open.kakao.com/o/gyvDgeYi"
 FORM = ("https://docs.google.com/forms/d/e/"
         "1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform")
