@@ -619,6 +619,8 @@ POST_MEDIA = {
         ],
     },
     40: {
+        "video": {"id": "w7N5tGWrxW0", "published": "2026-12-12",
+                  "title": "아랫집 천장에 물이 번졌다면? 일배책으로 다 될까 — 동파 누수 기준"},
         "images": [
             {"src": D_IMG + "thumb_40.jpg", "file": "40-winter-leak-hero", "hero": True,
              "alt": "겨울철 동파 누수에서 일배책은 아랫집 배상, 우리 집 수리는 급배수시설누출손해 특약이라는 것을 정리한 표지",
