@@ -56,6 +56,8 @@ POST_MEDIA = {
         ],
     },
     42: {
+        "video": {"id": "pX2fhkyRBcE", "published": "2026-12-12",
+                  "title": "보험료 100만 원 냈는데 연말정산 0원? 계약자·피보험자 함정"},
         "images": [
             {"src": D_IMG + "thumb_42.jpg", "file": "42-year-end-tax-hero", "hero": True,
              "alt": "연말정산 보험료 세액공제 — 100만 원을 내도 공제가 0원이 되는 계약자·피보험자 네 가지 함정을 정리한 표지",
