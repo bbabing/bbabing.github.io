@@ -96,6 +96,8 @@ POST_MEDIA = {
         ],
     },
     41: {
+        "video": {"id": "cCsfknm1R0U", "published": "2026-12-13",
+                  "title": "무릎 인공관절 수술비 0원? 부분치환·양쪽·줄기세포 주사 4가지 기준"},
         "images": [
             {"src": D_IMG + "thumb_41.jpg", "file": "41-knee-replacement-hero", "hero": True,
              "alt": "무릎 인공관절 수술비 — 전치환과 부분치환, 관절경 수술이 1~5종 표에서 모두 2종이라는 점을 정리한 표지",
