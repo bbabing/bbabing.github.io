@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     46: {
+        "video": {"id": "3j3lVBinW8Y", "published": "2026-12-13",
+                  "title": "보험 갈아타기 전 4가지 함정 — 90일 면책·부담보·보험연령"},
         "images": [
             {"src": D_IMG + "thumb_46.jpg", "file": "46-remodeling-hero", "hero": True,
              "alt": "보험 리모델링에서 해약환급금·부담보·90일 면책·보험연령 네 가지 함정을 정리한 표지",
