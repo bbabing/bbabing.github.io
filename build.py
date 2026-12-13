@@ -31,7 +31,7 @@ BASE_URL = "https://bbabing.github.io"
 SITE_NAME = "이관우 플래너 보장분석·보상청구 자료실"
 BRAND = "이관우 플래너"
 ORG = "신한금융플러스 인슈모아지점 보장케어센터"
-BUILD_DATE = "2026-12-12"
+BUILD_DATE = "2026-12-13"
 KAKAO = "https://open.kakao.com/o/gyvDgeYi"
 FORM = ("https://docs.google.com/forms/d/e/"
         "1FAIpQLSclzojfOWcNecYmhrVbUdE4MElqIkro4NMPWnrRKxKF8SGBDg/viewform")
@@ -206,6 +206,9 @@ P = [
     dict(num=44, src="44_대장점막내암_유암종_4가지기준.md", slug="colon-mucosal-carcinoid-cancer-claim", cat=3,
          desc="직장 유암종과 대장점막내암에서 진단비가 500만 원과 5,000만 원으로 갈리는 지점을 정리했습니다. KCD 8차의 신경내분비종양 분류 변경, 작성자 불이익 원칙 판결, 약관의 대장점막내암 정의, 산정특례 V193과 병리 소견 우선 원칙, 3년 차액 청구까지입니다.",
          rel=[16, 24, 8]),
+    dict(num=45, src="45_백내장_다초점렌즈_실손_수술비_4가지기준.md", slug="cataract-multifocal-lens-claim", cat=4,
+         desc="백내장 다초점렌즈 수술에서 실손이 0원이 되고 정액 수술비는 따로 나오는 이유를 정리했습니다. 2016년 1월 1일 표준약관 개정과 다초점 렌즈 면책, 입원 6시간과 관찰 기록, 세극등현미경 진단, 1~5종 71항 1종과 양안 2회, '백내장 제외' 담보까지입니다.",
+         rel=[3, 18, 24]),
 ]
 
 TOTAL = len(P)
