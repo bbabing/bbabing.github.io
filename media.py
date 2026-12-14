@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     48: {
+        "video": {"id": "g09y6IdnAfc", "published": "2026-12-14",
+                  "title": "부모님 간병보험 두 달 쓰고 0원? 가족간병·판정일·CDR 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_48.jpg", "file": "48-dementia-care-hero", "hero": True,
              "alt": "부모님 간병·치매보험에서 청구가 0원이 되는 가족 간병·판정일·CDR·대리청구 네 가지 함정을 정리한 표지",
