@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     47: {
+        "video": {"id": "4uOkVKg23E4", "published": "2026-12-14",
+                  "title": "단체실손 믿고 개인실손 중지했다가 — 퇴사 후 1개월·이직 공백 3개월"},
         "images": [
             {"src": D_IMG + "thumb_47.jpg", "file": "47-group-indemnity-hero", "hero": True,
              "alt": "단체실손 때문에 개인실손을 중지한 뒤 퇴사 후 1개월을 넘겨 실손을 잃는 네 가지 함정을 정리한 표지",
