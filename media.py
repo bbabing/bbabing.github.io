@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     50: {
+        "video": {"id": "4qyy9HkYQCI", "published": "2026-12-15",
+                  "title": "직원 산재는 10년 냈는데 사장님은 0원? 산재특례·체납·직업급수 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_50.jpg", "file": "50-owner-wc-hero", "hero": True,
              "alt": "1인 사장님이 다쳤을 때 산재보험이 0원이 되는 미가입·체납·업무 범위·직업 칸 네 가지 함정을 정리한 표지",
