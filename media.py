@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     49: {
+        "video": {"id": "KGC6tCAn_3M", "published": "2026-12-15",
+                  "title": "수술비보험 청구했는데 0원? 조영술·주입술·의료자문 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_49.jpg", "file": "49-surgery-zero-hero", "hero": True,
              "alt": "수술비보험 청구가 0원이 되는 흡인·천자, 분류표 누락, 치료 목적, 의료자문 네 가지 함정을 정리한 표지",
