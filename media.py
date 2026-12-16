@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     52: {
+        "video": {"id": "YDT1rIW29l4", "published": "2026-12-16",
+                  "title": "납입 끝나기 하루 전 해지해도 0원? 무해지환급형·갱신형 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_52.jpg", "file": "52-nonrefund-hero", "hero": True,
              "alt": "무해지환급형·갱신형 보험에서 해지하면 0원, 유지하면 보험료가 인상되는 네 가지 함정을 정리한 표지",
