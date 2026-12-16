@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     51: {
+        "video": {"id": "EJYdp1nQVCM", "published": "2026-12-16",
+                  "title": "허리 시술 200만 원 냈는데 수술비 0원? 신경차단술·신경성형술·실손입원 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_51.jpg", "file": "51-spine-injection-hero", "hero": True,
              "alt": "허리 시술(신경성형술·신경차단술) 후 수술비가 0원이 되고 실손이 통원 한도로 줄어드는 네 가지 함정을 정리한 표지",
