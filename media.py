@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     54: {
+        "video": {"id": "MiIB1_v7Gtk", "published": "2026-12-17",
+                  "title": "공단 환급금 111만 원 받았는데 실손 0원? 자보·산재·지인할인 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_54.jpg", "file": "54-indemnity-exclusion-hero", "hero": True,
              "alt": "본인부담상한제 환급금, 교통사고 자동차보험, 산재, 병원 지인할인으로 실손 청구가 0원이 되거나 환수되는 네 가지 함정을 정리한 표지",
