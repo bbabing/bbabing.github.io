@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     53: {
+        "video": {"id": "olfFczbI2zo", "published": "2026-12-17",
+                  "title": "갑상선암에 림프절 전이? 유사암 vs 일반암, 진단비 500만·5,000만 4가지 기준"},
         "images": [
             {"src": D_IMG + "thumb_53.jpg", "file": "53-thyroid-node-hero", "hero": True,
              "alt": "갑상선암 진단서에 C73과 림프절 전이 C77이 함께 찍혔을 때 유사암인지 일반암인지, 진단비 500만과 5,000만이 갈리는 네 가지 기준을 정리한 표지",
