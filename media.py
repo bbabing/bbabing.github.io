@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     56: {
+        "video": {"id": "dLAmTFOeo50", "published": "2026-12-18",
+                  "title": "태아보험 22주 6일·Q코드·NICU·2026 실손 4가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_56.jpg", "file": "56-fetal-code-hero", "hero": True,
              "alt": "태아보험 22주 6일을 넘기면 끝일까라는 질문과 Q코드·NICU·2026 실손 예외 4가지 함정, 선천이상 수술비는 Q코드가 아니라 담보 별표 분류표가 기준이라는 점을 정리한 표지",
