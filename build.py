@@ -653,8 +653,30 @@ def cta_mid(rel="../"):
   <div class="cta-actions">
     <a class="btn btn-primary" href="{rel}check.html">1분 셀프 진단 바로 하기</a>
     <a class="btn btn-ghost" href="{FORM}" target="_blank" rel="noopener">무료 점검표 받기 (1분 폼)</a>
+    <a class="btn btn-ghost" href="{KAKAO}" target="_blank" rel="noopener">증권 사진 1장 익명으로 물어보기</a>
   </div>
 </aside>"""
+
+
+def cta_photo(rel="../"):
+    return f"""<aside class="cta-mid" aria-label="증권 사진 1장으로 확인하기">
+  <p class="kicker">내 증권으로는 얼마가 나올까요?</p>
+  <h2>증권 사진 1장 보내면, 이 글 기준으로 봐드립니다</h2>
+  <p>같은 시술·같은 진단도 증권에 어떤 담보가 있느냐로 갈립니다. 보험사 앱 '내 보험' 캡처 1장을
+  익명 오픈채팅으로 보내주시면 받을 수 있는 담보가 있는지 먼저 봐드립니다.
+  이름·전화번호 안 밝혀도 되고, 가입 권유는 하지 않습니다.</p>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="{KAKAO}" target="_blank" rel="noopener">익명으로 물어보기</a>
+    <a class="btn btn-ghost" href="{rel}check.html">1분 셀프진단 먼저 하기</a>
+  </div>
+</aside>"""
+
+
+def cta_sticky(rel="../"):
+    return f"""<nav class="cta-sticky" aria-label="빠른 상담 연결">
+  <a class="cta-sticky-kakao" href="{KAKAO}" target="_blank" rel="noopener">증권 사진 1장 · 익명 문의</a>
+  <a class="cta-sticky-check" href="{rel}check.html">1분 셀프진단</a>
+</nav>"""
 
 
 def author_box(rel):
@@ -1094,6 +1116,7 @@ def build_post(p):
     <div class="article-body">
       {toc}
       {''.join(body_html)}
+      {cta_photo(rel)}
       {notes_html}
       {author_box(rel)}
     </div>
@@ -1106,6 +1129,7 @@ def build_post(p):
   </article>
 </main>
 {footer(rel)}
+{cta_sticky(rel)}
 </body>
 </html>
 """

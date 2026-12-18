@@ -733,3 +733,11 @@ h2.section-head { margin: 0 0 14px; padding: 0; }
   .site-header, .filter-bar, .cta-block, .to-top, .prevnext, .site-footer { display: none !important; }
   body { background: #fff; }
 }
+
+/* 상담 연결 고정 바 (글 페이지) */
+.cta-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid #dfe6ec; box-shadow: 0 -4px 18px rgba(16,42,67,.10); }
+.cta-sticky a { flex: 1; text-align: center; padding: 13px 8px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; }
+.cta-sticky-kakao { background: #fee500; color: #191919; }
+.cta-sticky-check { background: var(--navy, #102a43); color: #fff; }
+body { padding-bottom: 76px; }
+@media (min-width: 900px) { .cta-sticky { left: auto; right: 24px; bottom: 24px; width: 380px; border: 1px solid #dfe6ec; border-radius: 14px; } body { padding-bottom: 0; } }
