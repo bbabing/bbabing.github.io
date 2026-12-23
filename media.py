@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     65: {
+        "video": {"id": "9eyVICwuS_c", "published": "2026-12-23",
+                  "title": "비급여 주사 4가지 함정 (5세대 특약2·영양제 4경로·암 종결 후 면역주사·신의료기술)"},
         "images": [
             {"src": D_IMG + "thumb_65.jpg", "file": "65-injection-hero", "hero": True,
              "alt": "영양제·수액·면역주사 맞았는데 실비 0원?을 정리한 표지 — 5세대 특약2, 허가사항, 암 종결 후 주사, 신의료기술 4가지 함정",
