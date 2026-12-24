@@ -42,6 +42,29 @@ INSTA = "https://www.instagram.com/bbabing/"
 THREADS = "https://www.threads.com/@bbabing"
 TIKTOK = "https://www.tiktok.com/@bbabing"
 
+# 검색엔진 등록·통계 (Google Search Console / 네이버 서치어드바이저 / Google Analytics 4)
+GOOGLE_SITE_VERIFICATION = "nhqVNpFWoapluZFrPhf2apeRH2m-sHmz2xsGPQa7nIA"
+NAVER_SITE_VERIFICATION = ""  # 발급되면 여기에 입력
+GA_MEASUREMENT_ID = "G-G51WDJ4LQF"
+
+
+def verification_meta():
+    tags = [f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}">']
+    if NAVER_SITE_VERIFICATION:
+        tags.append(f'<meta name="naver-site-verification" content="{NAVER_SITE_VERIFICATION}">')
+    return "\n".join(tags)
+
+
+def ga_snippet():
+    if not GA_MEASUREMENT_ID:
+        return ""
+    gid = GA_MEASUREMENT_ID
+    return (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>\n'
+        "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+        f"gtag('js',new Date());gtag('config','{gid}');</script>"
+    )
+
 CATS = {
     1: dict(slug="1-policy-check", short="내 보험 점검",
             name="내 보험 보장분석 · 리모델링",
@@ -511,6 +534,7 @@ def head(title, desc, rel, canonical, extra_json="", keywords="", og_type="websi
 <meta name="keywords" content="{esc(keywords)}">
 <meta name="author" content="이관우 (이관우 플래너)">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+{verification_meta()}
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="{esc(SITE_NAME)}">
@@ -529,6 +553,7 @@ def head(title, desc, rel, canonical, extra_json="", keywords="", og_type="websi
 <link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{rel}assets/site.css">
 <link rel="alternate" type="text/plain" href="{BASE_URL}/llms.txt" title="LLM용 사이트 요약">
+{ga_snippet()}
 {extra_head}
 {extra_json}
 </head>"""
