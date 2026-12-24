@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     68: {
+        "video": {"id": "zGoeDeUZpKE", "published": "2026-12-24",
+                  "title": "골절·깁스·핀제거·치아파절 4가지 함정 (KCD-9 코드·통깁스·치아파절·핀 제거술)"},
         "images": [
             {"src": D_IMG + "thumb_68.jpg", "file": "68-fracture-hero", "hero": True,
              "alt": "뼈 부러져 깁스·수술까지 했는데 보험금이 0원이 되는 네 가지 함정을 정리한 표지 — 진단서 코드, 반깁스(부목), 치아파절, 핀 제거술",
