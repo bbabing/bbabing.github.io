@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     72: {
+        "video": {"id": "oHqDtK_TEb4", "published": "2026-12-26",
+                  "title": "구담보 vs 2대질환·순환계 주요치료비 3가지 차이 — 뇌경색 I63·협심증 I20 누락·혈전용해·10년형"},
         "images": [
             {"src": D_IMG + "thumb_72.jpg", "file": "72-brainheart-hero", "hero": True,
              "alt": "옛날 뇌출혈·심근경색 진단비만 믿다가 0원? — 구담보 vs 최신 2대질환·순환계 주요치료비 3가지 차이(보장 코드·지급 구조·기간과 감액)를 정리한 표지",
