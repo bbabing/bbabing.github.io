@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     75: {
+        "video": {"id": "XD9yPRSAvZA", "published": "2026-12-28",
+                  "title": "자궁근종 하이푸·복강경, 실손·수술비 0원? — 6시간 입원·1종 vs 2종·HIFU 전용특약 3가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_75.jpg", "file": "75-fibroid-hero", "hero": True,
              "alt": "자궁근종 하이푸·복강경 수술, 실손·수술비 0원? — 6시간 입원·1종 vs 2종·전용특약 3가지 함정을 정리한 표지",
