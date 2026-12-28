@@ -38,6 +38,24 @@ FORM = ("https://docs.google.com/forms/d/e/"
 CHECK = BASE_URL + "/check.html"
 YOUTUBE = "https://www.youtube.com/@bbabing"
 BLOG = "https://blog.naver.com/bbabing"
+# 네이버 블로그 공개 글 1~71번의 logNo (2026-12-28 19:30 기준, RSS 22~71번 + 발행 기록 1~21번)
+# 키 = 홈페이지 글 번호. 홈 번호와 네이버 번호가 다른 10편(31↔32, 37↔38, 44↔46, 45↔44, 46↔47, 47↔48, 48↔49, 49↔45)은
+# 제목·주제를 대조해 연결했다. 매핑 원본: work/reverse_funnel/naver_blog_map_1_71.json
+NAVER_LOGNO = {
+    1: "224487315379", 2: "224487319275", 3: "224487323288", 4: "224487327827", 5: "224487331517", 6: "224487971046",
+    7: "224488618445", 8: "224488822984", 9: "224489509183", 10: "224490272057", 11: "224491045697", 12: "224492630105",
+    13: "224493455650", 14: "224494222671", 15: "224494912146", 16: "224495571038", 17: "224496122358", 18: "224496700054",
+    19: "224497160348", 20: "224497814665", 21: "224498597889", 22: "224499326038", 23: "224500083317", 24: "224500831152",
+    25: "224501579911", 26: "224502250254", 27: "224503005412", 28: "224505468140", 29: "224509088053", 30: "224510121776",
+    31: "224511027396", 32: "224511020657", 33: "224512586108", 34: "224512592087", 35: "224512607191", 36: "224514351579",
+    37: "224514355568", 38: "224514361301", 39: "224514364915", 40: "224514367851", 41: "224514370652", 42: "224514373375",
+    43: "224514376137", 44: "224514378416", 45: "224517564311", 46: "224517567871", 47: "224517576725", 48: "224517583462",
+    49: "224517589950", 50: "224517600712", 51: "224521998633", 52: "224522001146", 53: "224522006911", 54: "224522009459",
+    55: "224522013710", 56: "224522016673", 57: "224529657991", 58: "224529662372", 59: "224530597215", 60: "224530695943",
+    61: "224530699748", 62: "224530704932", 63: "224531250911", 64: "224531255364", 65: "224531280531", 66: "224531284587",
+    67: "224531292142", 68: "224531295575", 69: "224531300156", 70: "224531304317", 71: "224531311491",
+}
+NAVER_BLOG_NAME = "든든한 보상·보장 연구소"
 INSTA = "https://www.instagram.com/bbabing/"
 THREADS = "https://www.threads.com/@bbabing"
 TIKTOK = "https://www.tiktok.com/@bbabing"
@@ -764,6 +782,17 @@ def cta_sticky(rel="../"):
 </nav>"""
 
 
+def naver_mirror(p):
+    """글 페이지 → 네이버 블로그 원문 글로 보내는 역유입 상자 (1~71번 공개 글)."""
+    url = p.get("naver_url")
+    if not url:
+        return ""
+    return f"""<aside class="naver-mirror" aria-label="네이버 블로그에서 보기">
+  <p><strong>이 글은 네이버 블로그 '{NAVER_BLOG_NAME}'에도 올라가 있습니다.</strong> 댓글·공감과 새 글 소식은 네이버 블로그에서 남기실 수 있습니다.</p>
+  <a class="btn btn-ghost btn-sm" href="{url}" target="_blank" rel="noopener">네이버 블로그에서 이 글 보기 →</a>
+</aside>"""
+
+
 def author_box(rel):
     return f"""<div class="author-box">
   <img src="{rel}assets/planner-leegwanu.jpg" alt="이관우 플래너 프로필 사진" width="56" height="56" loading="lazy">
@@ -952,6 +981,7 @@ def build_post(p):
 
     p["url"] = f"{BASE_URL}/posts/{p['num']:02d}-{p['slug']}.html"
     p["path"] = f"posts/{p['num']:02d}-{p['slug']}.html"
+    p["naver_url"] = f"{BLOG}/{NAVER_LOGNO[p['num']]}" if p["num"] in NAVER_LOGNO else ""
     p["rt"] = reading_time(" ".join(plain(v if isinstance(v, str) else "")
                                    for k, v in blocks if k == "p"))
     p["h2s"] = [plain(s["title"]) for s in kept]
@@ -1149,6 +1179,8 @@ def build_post(p):
         "isAccessibleForFree": True,
         "about": [{"@type": "Thing", "name": t} for t in p["tags"][:6]],
     }
+    if p.get("naver_url"):
+        art["sameAs"] = [p["naver_url"]]
     graphs = [art, crumbs]
     if media.get("video"):
         v = media["video"]
@@ -1203,6 +1235,7 @@ def build_post(p):
       {''.join(body_html)}
       {cta_photo(rel)}
       {notes_html}
+      {naver_mirror(p)}
       {author_box(rel)}
     </div>
     <section aria-labelledby="rel-title" style="margin-top:34px">
@@ -1274,6 +1307,26 @@ def build_index():
     faq_html = "".join(
         f'<details><summary>{esc(q)}</summary><div class="answer"><p>{esc(a)}</p></div></details>'
         for q, a in faqs)
+
+    naver_recent = sorted([p for p in INDEX.values() if p.get("naver_url")], key=lambda x: -x["num"])[:8]
+    naver_cards = "".join(
+        f'<li><a href="{p["naver_url"]}" target="_blank" rel="noopener">'
+        f'<span class="cat">{esc(CATS[p["cat"]]["short"])}</span><strong>{p["th"]}</strong></a></li>'
+        for p in naver_recent)
+    naver_section = f'''  <section class="section" id="naver-blog">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">네이버 블로그 · {NAVER_BLOG_NAME}</p>
+        <h2>네이버 블로그에서도 같은 글을 볼 수 있습니다</h2>
+        <p>이 사이트의 글은 네이버 블로그 <strong>{NAVER_BLOG_NAME}</strong>에 1~71번까지 올라가 있습니다.
+        최신 글 8편은 아래에서 바로 열 수 있고, 댓글·공감과 새 글 알림은 네이버 블로그에서 남기실 수 있습니다.</p>
+      </div>
+      <ul class="naver-list">{naver_cards}</ul>
+      <div class="hero-actions"><a class="btn btn-ghost" href="{BLOG}" target="_blank" rel="noopener">네이버 블로그 전체 글 보기 →</a></div>
+    </div>
+  </section>
+
+'''
 
     home_json = {
         "@context": "https://schema.org",
@@ -1396,6 +1449,7 @@ def build_index():
     </div>
   </section>
 
+  {naver_section}
   <section class="section" id="library" style="padding-top:8px">
     <div class="wrap">
       <div class="section-head">
@@ -1970,10 +2024,17 @@ Sitemap: {BASE_URL}/sitemap.xml
     for c in CATS.values():
         lines.append(f"- [{c['name']}]({BASE_URL}/topics/{c['slug']}.html): {c['blurb']}")
     lines.append("")
+    lines.append(f"## 네이버 블로그 ({NAVER_BLOG_NAME})")
+    lines.append(f"- [{NAVER_BLOG_NAME}]({BLOG}): 같은 글을 네이버 블로그에도 매일 2편씩 올립니다. 2026-12-28 기준 1~71번 공개.")
+    naver_posts = sorted([p for p in INDEX.values() if p.get("naver_url")], key=lambda x: -x["num"])
+    for p in naver_posts[:10]:
+        lines.append(f"- [{plain(p['title'])}]({p['naver_url']})")
+    lines.append("")
     open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write("\n".join(lines))
 
     # 검색·AI용 JSON 인덱스
     idx = [{"num": p["num"], "title": plain(p["title"]), "url": p["url"],
+            "naverUrl": p.get("naver_url", ""),
             "category": CATS[p["cat"]]["name"], "summary": p["desc"],
             "keywords": p["tags"], "headings": p["h2s"]} for p in sorted(INDEX.values(), key=lambda x: x["num"])]
     open(os.path.join(ROOT, "search-index.json"), "w", encoding="utf-8").write(

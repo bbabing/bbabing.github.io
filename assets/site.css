@@ -741,3 +741,27 @@ h2.section-head { margin: 0 0 14px; padding: 0; }
 .cta-sticky-check { background: var(--navy, #102a43); color: #fff; }
 body { padding-bottom: 76px; }
 @media (min-width: 900px) { .cta-sticky { left: auto; right: 24px; bottom: 24px; width: 380px; border: 1px solid #dfe6ec; border-radius: 14px; } body { padding-bottom: 0; } }
+
+/* 네이버 블로그 역유입 (글 페이지 미러 안내 + 메인 최신 글 목록) */
+.naver-mirror {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 22px 0 6px; padding: 14px 16px;
+  border: 1px solid #cfe3df; border-left: 4px solid var(--teal); border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+}
+.naver-mirror p { margin: 0; font-size: 14px; color: var(--ink-soft); flex: 1 1 240px; line-height: 1.6; }
+.naver-mirror p strong { color: var(--navy); }
+.naver-list {
+  list-style: none; margin: 0 0 18px; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+.naver-list a {
+  display: flex; flex-direction: column; gap: 4px; height: 100%;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: #fff; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 15px; line-height: 1.45;
+}
+.naver-list a:hover { border-color: var(--teal); box-shadow: var(--shadow); }
+.naver-list .cat { font-size: 12px; color: var(--teal-deep); font-weight: 700; }
+@media (max-width: 720px) {
+  .naver-list { grid-template-columns: 1fr; }
+}
