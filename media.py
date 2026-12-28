@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     76: {
+        "video": {"id": "-hIzGQ31iFo", "published": "2026-12-28",
+                  "title": "치매보험 들었는데 진단비 0원? — 경증 CDR 1점·면책 1~2년·90일 지속·무기명 대리청구인 3가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_76.jpg", "file": "76-dementia-hero", "hero": True,
              "alt": "치매보험 들었는데 진단비 0원·청구 불가? — 경증 CDR 1점·면책 1~2년·90일 지속·무기명 대리청구인 3가지 함정을 정리한 표지",
