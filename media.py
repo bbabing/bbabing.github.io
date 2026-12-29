@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     77: {
+        "video": {"id": "QCaijpx-Tts", "published": "2026-12-29",
+                  "title": "무릎 줄기세포 주사 맞았는데 실비 0원? — KL 2~3등급·5세대 제외·후유장해 20% 3가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_77.jpg", "file": "77-knee-hero", "hero": True,
              "alt": "무릎 줄기세포 주사·연골주사·인공관절, 실비 0원? — KL 2~3기·5세대 제외·후유장해 20% 3가지 함정을 정리한 표지",
