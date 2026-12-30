@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     79: {
+        "video": {"id": "VTwDckgpg7g", "published": "2026-12-30",
+                  "title": "대장용종 떼고 수술비 0원·유사암 10%? — 대장용종 절제술 1종 vs 2종·대장점막내암 D01·고지의무 3가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_79.jpg", "file": "79-colon-polyp-hero", "hero": True,
              "alt": "대장용종 떼고 수술비 0원·유사암 10%? — 대장용종 절제술(1종 vs 2종)·대장점막내암(D01)·고지의무 3가지 함정을 정리한 표지",
