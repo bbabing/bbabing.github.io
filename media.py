@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     82: {
+        "video": {"id": "ivjTDOsn9mM", "published": "2026-12-31",
+                  "title": "요양병원 간병비 건보 적용, 간병보험 해지해도 될까? — 시범 335곳·120일 초과 70% 함정"},
         "images": [
             {"src": D_IMG + "thumb_82.jpg", "file": "82-nursing-nhi-hero", "hero": True,
              "alt": "요양병원 간병비 건보 적용, 간병보험 해지해도 될까? — 시범 335곳·120일 초과 70% 함정을 정리한 표지",
