@@ -1651,6 +1651,7 @@ DIAG_Q = [
     dict(n=1, key="silson", short="실손 세대",
          q="실손보험은 몇 세대인가요?",
          help="증권 첫 장의 '최초 가입일'로 갈립니다. 모르셔도 괜찮습니다.",
+         guide=("실손보험 1~5세대·청구 가이드 보기", "topics/2-indemnity.html"),
          opts=[
              ("1·2세대 (2017년 3월 이전 가입)", "leak",
               "1·2세대는 재가입 조항에 따라 다릅니다. 2013년 3월 이전 가입 계약은 5세대 계약전환(예시 3년 50% 할인)과 "
@@ -1672,6 +1673,7 @@ DIAG_Q = [
     dict(n=2, key="renew", short="갱신형 비중",
          q="지금 보험에서 갱신형 특약이 차지하는 비중은?",
          help="증권에 '갱신형' 표시와 갱신 주기(10년·20년)가 적혀 있습니다.",
+         guide=("내 보험 보장분석·리모델링 가이드 보기", "topics/1-policy-check.html"),
          opts=[
              ("갱신형이 많다", "leak",
               "갱신형은 10·20년마다 보험료를 다시 계산합니다. 지금 내는 금액이 만기까지 유지된다고 보고 설계했다면, "
@@ -1688,6 +1690,7 @@ DIAG_Q = [
     dict(n=3, key="diagnosis", short="진단비",
          q="암·뇌·심장 진단비는 어떻게 되어 있나요?",
          help="'진단비'가 붙은 특약을 모두 세어 보시면 됩니다.",
+         guide=("수술비·진단비(암·뇌·심장) 가이드 보기", "topics/3-surgery-diagnosis.html"),
          opts=[
              ("여러 보험에 겹쳐 있다", "check",
               "진단비는 정액 담보라 겹쳐 있어도 각각 지급됩니다. 다만 같은 사유에 몰려 있고 뇌·심장처럼 다른 담보가 비어 있는 경우가 많아, "
@@ -1704,6 +1707,7 @@ DIAG_Q = [
     dict(n=4, key="checkup", short="검진 이력",
          q="최근 건강검진에서 재검·유소견이 있었나요?",
          help="가입 전 고지의무와 이어지는 항목입니다.",
+         guide=("건강검진 고지의무 3가지 기준 읽기", "posts/32-health-check-disclosure.html"),
          opts=[
              ("재검·유소견이 있었다", "leak",
               "재검·유소견은 가입 전 고지의무와 연결됩니다. 3개월·1년·5년 기준과 질문표 문구에 따라 가입 가능한 상품이 달라지므로, "
@@ -1717,6 +1721,7 @@ DIAG_Q = [
     dict(n=5, key="surgery", short="수술·입원 특약",
          q="수술·입원 관련 특약은 무엇이 있나요?",
          help="'수술'이 들어간 특약의 이름과 가입금액을 보시면 됩니다.",
+         guide=("질병수술비·종수술비·N대 수술비 차이 읽기", "posts/18-surgery-benefit-types.html"),
          opts=[
              ("질병수술비만 있다", "leak",
               "질병수술비는 폭이 넓은 대신 금액이 작습니다. 같은 수술에서 금액을 만드는 것은 1~5종 종수술비·N대 수술비라, "
@@ -1755,6 +1760,7 @@ def diag_html():
         n = q["n"]
         opts = []
         pts = []
+        g_label, g_href = q["guide"]
         for i, (label, sig, point) in enumerate(q["opts"]):
             oid = f"q{n}_{i}"
             opts.append(
@@ -1765,7 +1771,8 @@ def diag_html():
             pts.append(
                 f'<div class="diag-point" data-q="{n}" data-idx="{i}" data-signal="{sig}">'
                 f'<p class="diag-point-label">{esc(label)}</p>'
-                f'<p>{esc(point)}</p></div>')
+                f'<p>{esc(point)}</p>'
+                f'<a class="diag-point-link" href="{g_href}">{esc(g_label)}</a></div>')
         out.append(f"""<fieldset class="diag-q" data-q="{n}" data-title="{esc(q['short'])}">
   <legend><span class="qn">{n:02d}</span>{esc(q['q'])}</legend>
   <p class="q-help">{esc(q['help'])}</p>
@@ -1843,6 +1850,10 @@ def build_check():
 
   <section class="section" id="diagnose">
     <div class="wrap-narrow">
+      <div class="diag-progress" id="diag-progress">
+        <div class="diag-progress-head"><span>진단 진행률</span><strong id="diag-progress-text">0 / 5 문항</strong></div>
+        <div class="diag-progress-track" id="diag-progress-track" role="progressbar" aria-label="진단 진행률" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span class="diag-progress-bar" id="diag-progress-bar"></span></div>
+      </div>
       <div id="diag-form" class="diag-form">
         {diag_html()}
 

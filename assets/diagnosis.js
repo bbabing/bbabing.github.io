@@ -14,6 +14,11 @@
   var listEl = document.getElementById("diag-result-list");
   var emptyEl = document.getElementById("diag-result-empty");
   var titleEl = document.getElementById("diag-result-title");
+  var progressEl = document.getElementById("diag-progress");
+  var progressBar = document.getElementById("diag-progress-bar");
+  var progressText = document.getElementById("diag-progress-text");
+  var progressTrack = document.getElementById("diag-progress-track");
+  var totalQ = fieldsets.length || 5;
 
   function firstSentence(text) {
     if (!text) return "";
@@ -55,6 +60,12 @@
     if (doneEl) doneEl.textContent = String(answered);
     if (leakEl) leakEl.textContent = String(leaks);
     if (checkEl) checkEl.textContent = String(checks);
+
+    var pct = Math.round((answered / totalQ) * 100);
+    if (progressBar) progressBar.style.width = pct + "%";
+    if (progressText) progressText.textContent = answered + " / " + totalQ + " 문항";
+    if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(answered));
+    if (progressEl) progressEl.classList.toggle("is-done", answered >= totalQ);
 
     if (listEl) {
       listEl.textContent = "";
