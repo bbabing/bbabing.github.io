@@ -18,6 +18,8 @@ D_SET_34 = "인스타_카드뉴스_20261208/set_34/"
 
 POST_MEDIA = {
     84: {
+        "video": {"id": "dRsoVI2gNXM", "published": "2027-01-01",
+                  "title": "담낭절제술 수술비 2종·3종·4종? — 담석증(K80) 복강경·로봇·ERCP·병리 결과 담낭암 3가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_84.jpg", "file": "84-gallbladder-hero", "hero": True,
              "alt": "담낭절제술 수술비 2종·3종·4종? — 담석증(K80) 복강경·로봇·ERCP·병리 결과 담낭암 3가지 함정을 정리한 표지",
