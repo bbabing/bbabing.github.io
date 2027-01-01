@@ -850,11 +850,13 @@ body.page-check {
 /* questions */
 .page-check .diag-form { gap: 20px; }
 .page-check .diag-q {
+  position: relative;
   background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 20px;
-  padding: 24px 24px 22px; margin: 0; box-shadow: 0 1px 3px rgba(15, 41, 66, .05);
+  padding: 64px 24px 22px; margin: 0; box-shadow: 0 1px 3px rgba(15, 41, 66, .05);
 }
 .page-check .diag-q legend {
-  float: none; width: 100%; padding: 0;
+  position: absolute; top: 22px; left: 24px; right: 24px; width: auto;
+  float: none; padding: 0;
   display: flex; gap: 12px; align-items: flex-start;
   font-size: 20px; font-weight: 700; color: var(--c-ink); letter-spacing: -.02em; line-height: 1.45;
 }
@@ -864,7 +866,7 @@ body.page-check {
   background: var(--c-teal-tint); color: var(--c-teal-strong);
   font-size: 14px; font-weight: 800; letter-spacing: 0;
 }
-.page-check .diag-q .q-help { font-size: 15px; color: var(--c-mute); margin: 8px 0 18px; line-height: 1.6; }
+.page-check .diag-q .q-help { font-size: 15px; color: var(--c-mute); margin: 0 0 18px; line-height: 1.6; }
 .page-check .diag-opts { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .page-check .diag-opt { display: block; position: relative; width: 100%; }
 .page-check .diag-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -904,7 +906,6 @@ body.page-check {
   min-height: 44px; margin-top: 8px; padding: 6px 0;
   font-size: 15px; font-weight: 700; color: var(--c-teal-strong); text-decoration: none;
 }
-.page-check .diag-point-link::after { content: "→"; font-weight: 700; }
 .page-check .diag-point-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* summary */
@@ -1003,8 +1004,8 @@ body.page-check {
   .page-check .diag-lead { font-size: 16.5px; line-height: 1.68; }
   .page-check .section { padding: 32px 0; }
   .page-check .diag-progress { top: 58px; padding: 12px 14px 14px; border-radius: 14px; }
-  .page-check .diag-q { padding: 20px 16px 18px; border-radius: 18px; }
-  .page-check .diag-q legend { font-size: 18px; gap: 10px; }
+  .page-check .diag-q { padding: 58px 16px 18px; border-radius: 18px; }
+  .page-check .diag-q legend { font-size: 18px; gap: 10px; top: 18px; left: 16px; right: 16px; }
   .page-check .diag-q legend .qn { min-width: 30px; height: 30px; font-size: 13px; }
   .page-check .diag-opt span { font-size: 16px; min-height: 54px; padding: 12px 14px; }
   .page-check .diag-point { padding: 14px 14px; }
