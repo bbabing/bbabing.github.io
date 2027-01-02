@@ -41,6 +41,8 @@ POST_MEDIA = {
         ],
     },
     85: {
+        "video": {"id": "0nw99Xqfqqs", "published": "2027-01-02",
+                  "title": "전립선결찰술(유로리프트) 실비·수술비 0원? — N40·1종 vs 2종·입원 6시간·비급여 3가지 함정"},
         "images": [
             {"src": D_IMG + "thumb_85.jpg", "file": "85-prostate-hero", "hero": True,
              "alt": "전립선결찰술(유로리프트) 실비·수술비 0원? — N40 코드·1종 vs 2종·입원 6시간·비급여 3가지 함정을 정리한 표지",
